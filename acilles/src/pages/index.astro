@@ -1,0 +1,208 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { company, services, gallery, projects, values } from '../data/site';
+import heroImg from '../assets/images/projects/classroom-block-completed.jpg';
+
+const divisions = [
+  { name: 'Construction', text: 'Residential, commercial and institutional buildings, built to last with sustainable, modern methods.' },
+  { name: 'General contracts', text: 'End-to-end contracting, from civil works to supply, delivered on time and within budget.' },
+  { name: 'Agro business', text: 'Sustainable farming and supply chains, from cultivation to distribution, for food security.' },
+  { name: 'ICT and real estate', text: 'Software, cybersecurity and ICT centres, plus property and facility management for owners.' },
+];
+
+const featured = gallery.slice(0, 3);
+const featuredProjects = projects.slice(0, 4);
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="grid-bg relative isolate overflow-hidden bg-navy">
+    <div class="absolute inset-y-0 right-0 -z-10 hidden w-[50%] lg:block" style="clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%)">
+      <Image src={heroImg} alt="" widths={[800, 1200, 1600]} sizes="50vw" quality={72} class="h-full w-full object-cover" loading="eager" fetchpriority="high" />
+      <div class="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/20 to-transparent"></div>
+    </div>
+    <div class="absolute inset-0 -z-20 lg:hidden">
+      <Image src={heroImg} alt="" widths={[640, 1000]} sizes="100vw" quality={60} class="h-full w-full object-cover opacity-25" loading="eager" />
+    </div>
+    <div class="container-x grid items-center gap-12 py-20 sm:py-24 lg:min-h-[78svh] lg:grid-cols-12 lg:py-28">
+      <div class="lg:col-span-7">
+        <p class="eyebrow text-copper-light">{company.strapline}</p>
+        <h1 class="mt-5 text-4xl leading-[1.08] font-extrabold text-white sm:text-6xl">
+          Building futures, <span class="text-copper-light">sowing growth</span>, connecting worlds
+        </h1>
+        <p class="mt-7 max-w-xl text-lg leading-relaxed text-white/80">
+          Acilles International is a general contracting company in Yenagoa. We build, maintain and supply for public and private clients, and we work in agribusiness, ICT and real estate.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="/services/" class="btn-primary">Explore Our Services</a>
+          <a href="/contact/?enquiry=quote" class="btn-outline">Request a Quote</a>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 lg:ml-auto lg:max-w-sm">
+          <div class="bg-navy-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Established</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-white">2023</dd>
+          </div>
+          <div class="bg-navy-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Service lines</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-white">{services.length}</dd>
+          </div>
+          <div class="bg-navy-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Clients</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-copper-light">{new Set(projects.map((p) => p.client)).size}+</dd>
+          </div>
+          <div class="bg-navy-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Head office</dt>
+            <dd class="mt-2 font-display text-2xl font-extrabold text-white">Yenagoa</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust strip -->
+  <section class="border-b border-navy/10 bg-mist">
+    <ul class="container-x grid grid-cols-2 gap-x-6 gap-y-4 py-6 text-sm font-medium text-muted md:grid-cols-4">
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-copper"></span>CAC registered · RC {company.rc}</li>
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-copper"></span>Registered with the BPP</li>
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-copper"></span>Tax &amp; pension compliant</li>
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-copper"></span>Headquartered in Yenagoa</li>
+    </ul>
+  </section>
+
+  <!-- Who we are -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid gap-14 lg:grid-cols-12">
+      <div class="reveal lg:col-span-5">
+        <SectionHeading eyebrow="Who we are" title="One partner, many capabilities" />
+        <div class="prose-x mt-6">
+          <p>
+            Acilles International Limited was established in February 2023 as an integrated company for construction, real estate, agribusiness, supply of furniture and accessories, ICT solutions, import and export, and general contracting.
+          </p>
+          <p>
+            We are guided by excellence, innovation and ethical business practice, and by a vision of work that drives sustainable development, economic growth and technological progress.
+          </p>
+        </div>
+        <a href="/about/" class="btn-outline-dark mt-4">More about us</a>
+      </div>
+      <ol class="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+        {
+          divisions.map((c, i) => (
+            <li class="reveal card relative border-t-4 border-copper p-7">
+              <span class="font-display text-sm font-bold tracking-widest text-copper">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-2 text-xl font-bold">{c.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{c.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="bg-mist py-20 lg:py-28">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHeading eyebrow="What we do" title="Six service lines, one dependable partner" />
+        <a href="/services/" class="btn-outline-dark self-start lg:self-auto">All services</a>
+      </div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          services.map((s) => (
+            <a href={`/services/${s.slug}/`} class="card group reveal flex flex-col transition-transform hover:-translate-y-1">
+              <div class="relative">
+                <div class="overflow-hidden">
+                  {s.image ? (
+                    <Image src={s.image} alt={s.imageAlt ?? ''} widths={[400, 700]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  ) : (
+                    <div class="grid-bg flex aspect-[16/10] w-full items-center justify-center bg-navy">
+                      <Icon d={s.icon} class="h-20 w-20 text-copper-light/80 transition-transform duration-700 group-hover:scale-110" />
+                    </div>
+                  )}
+                </div>
+                {s.badge && <span class="absolute top-4 right-4 rounded-full bg-white px-3 py-1 text-xs font-semibold text-copper-dark shadow">{s.badge}</span>}
+                <span class="absolute -bottom-6 left-6 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-navy text-copper-light shadow-lg ring-2 ring-white transition-colors group-hover:bg-copper group-hover:text-white">
+                  <Icon d={s.icon} />
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-7 pt-10">
+                <h3 class="text-lg font-bold">{s.title}</h3>
+                <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{s.short}</p>
+                <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-copper">
+                  Learn more <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Clients and projects -->
+  <section class="grid-bg bg-navy py-20 lg:py-28">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHeading eyebrow="Track record" title="Trusted by public institutions" light lead="Contracts from federal and state agencies, institutions and companies, for buildings, ICT, civil works and supply." />
+        <a href="/projects/" class="btn-primary mt-8">See our projects</a>
+      </div>
+      <ol class="grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2 lg:col-span-8">
+        {
+          featuredProjects.map((p) => (
+            <li class="reveal bg-navy p-7">
+              <span class="text-xs font-bold tracking-[0.18em] text-copper-light uppercase">{p.tag}</span>
+              <h3 class="mt-3 text-lg font-bold text-white">{p.title}</h3>
+              <p class="mt-1 text-sm font-semibold text-white/80">{p.client}</p>
+              <p class="mt-2 text-sm leading-relaxed text-white/65">{p.location}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Work on the ground -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHeading eyebrow="On site" title="Built to stand the test of time" lead="Classroom blocks, sanitation buildings, perimeter walls and external works, from foundation to finishes." />
+        <a href="/projects/" class="btn-outline-dark self-start lg:self-auto">View the gallery</a>
+      </div>
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {
+          featured.map((g) => (
+            <figure class="reveal card">
+              <Image src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 768px) 33vw, 100vw" class="aspect-[4/3] w-full object-cover" />
+              <figcaption class="px-5 py-4 text-sm font-semibold text-navy">{g.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="bg-mist py-20 lg:py-28">
+    <div class="container-x">
+      <SectionHeading eyebrow="Why Acilles" title={company.promise.join('. ') + '.'} center lead="The values that guide how we work with clients, partners and communities." />
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          values.map((v) => (
+            <div class="reveal rounded-xl border border-navy/10 bg-white p-7">
+              <span class="block h-1 w-10 bg-copper"></span>
+              <h3 class="mt-5 text-lg font-bold">{v.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

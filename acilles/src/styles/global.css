@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-copper: #b85219;
+  --color-copper-dark: #963f10;
+  --color-copper-light: #f08a4b;
+  --color-navy: #1b3a6b;
+  --color-navy-900: #0f2448;
+  --color-steel: #2a4a7d;
+  --color-slate: #3d5a88;
+  --color-mist: #f2f5f9;
+  --color-sand: #fdf3ec;
+  --color-ink: #17202c;
+  --color-muted: #556173;
+
+  --font-display: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-navy;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-copper);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold tracking-wide transition-colors duration-200;
+}
+@utility card {
+  @apply overflow-hidden rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.05),0_10px_28px_-14px_rgb(30_38_49/0.28)];
+}
+
+@layer components {
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-bold tracking-[0.22em] text-copper uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply block h-0.5 w-8 bg-copper;
+  }
+  .btn-primary {
+    @apply btn bg-copper text-white hover:bg-copper-dark;
+  }
+  .btn-dark {
+    @apply btn bg-navy text-white hover:bg-steel;
+  }
+  .btn-outline {
+    @apply btn border border-white/50 text-white hover:border-white hover:bg-white hover:text-navy;
+  }
+  .btn-outline-dark {
+    @apply btn border border-navy/25 text-navy hover:border-navy hover:bg-navy hover:text-white;
+  }
+  .prose-x p {
+    @apply mb-4 leading-relaxed text-muted;
+  }
+  .tick-list li {
+    @apply relative mb-3 pl-7 leading-relaxed text-muted;
+  }
+  .tick-list li::before {
+    content: '';
+    @apply absolute top-[0.55em] left-0 h-2.5 w-2.5 rotate-45 bg-copper;
+  }
+  .tick-list strong {
+    @apply text-ink;
+  }
+  /* Faint diagonal "blueprint" lines for dark sections */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .slash {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 6% 100%);
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s ease;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}

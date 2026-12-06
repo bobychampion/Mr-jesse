@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { Image } from 'astro:assets';
+import { services } from '../../data/site';
+import heroImg from '../../assets/images/stock/excavator-site.jpg';
+---
+
+<BaseLayout title="Our Services" description="Construction and facilities maintenance, general contracting and civil works, procurement and supply, agribusiness, ICT solutions and real estate management from Acilles International Limited, Yenagoa.">
+  <PageHero
+    eyebrow="Our services"
+    title="What we can do for you"
+    lead="From buildings and civil works to supply, farming, technology and the management of the properties we help create."
+    image={heroImg}
+    imageAlt="An excavator working on a construction site"
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  <section class="py-20 lg:py-24">
+    <div class="container-x space-y-6">
+      {
+        services.map((s) => (
+          <a href={`/services/${s.slug}/`} class="card group reveal grid gap-6 p-7 transition-transform hover:-translate-y-0.5 sm:p-9 md:grid-cols-12 md:items-center">
+            <div class="flex items-center gap-5 md:col-span-5">
+              {s.image && <Image src={s.image} alt="" widths={[240, 400]} sizes="120px" class="hidden h-20 w-28 shrink-0 rounded-lg object-cover sm:block" />}
+              <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-navy text-copper transition-colors group-hover:bg-copper group-hover:text-white">
+                <Icon d={s.icon} class="h-7 w-7" />
+              </span>
+              <h2 class="text-xl font-bold sm:text-2xl">{s.title}</h2>
+            </div>
+            <p class="text-muted md:col-span-5">{s.short}</p>
+            <span class="text-sm font-semibold text-copper md:col-span-2 md:text-right">
+              Details <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

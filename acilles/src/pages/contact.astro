@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { company, contacts } from '../data/site';
+import heroImg from '../assets/images/projects/site-road-and-fence.jpg';
+
+// Optional: set PUBLIC_WEB3FORMS_KEY in a .env file to have the form send email
+// directly (https://web3forms.com, free). Without it, the form opens the
+// visitor's email app addressed to the right team.
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+// When PUBLIC_HUB_URL is set (e.g. https://hub.xanthosfarms.com), enquiries go
+// straight into the Xanthos Group Hub instead, and the options above are only
+// used if the Hub cannot be reached.
+const hubUrl = (import.meta.env.PUBLIC_HUB_URL ?? '').replace(/\/$/, '');
+const routes = Object.fromEntries(contacts.map((c) => [c.key, { email: c.email, team: c.team, label: c.label }]));
+// One row per address; the first (most general) team label wins.
+const directory = contacts.filter((c, i) => contacts.findIndex((o) => o.email === c.email) === i);
+---
+
+<BaseLayout title="Contact Us" description={`Contact Acilles International Limited, ${company.address}. Call ${company.phones[0].label} or email ${company.email}.`}>
+  <PageHero
+    eyebrow="Contact us"
+    title="Let’s talk"
+    lead="Need a building delivered, a contract executed, goods supplied or a property managed? Tell us about it and we will come back to you with a clear plan and quote."
+    image={heroImg}
+    imageAlt="A graded site road in front of a blockwork perimeter wall"
+    crumbs={[{ label: 'Contact' }]}
+  />
+
+  <section class="py-20 lg:py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <!-- Form -->
+      <div class="lg:col-span-7">
+        <div class="card p-6 sm:p-10">
+          <h2 class="text-2xl font-semibold sm:text-3xl">Send us a message</h2>
+          <p class="mt-2 text-sm text-muted">Choose an enquiry type and tell us what you need. We aim to reply within one working day.</p>
+
+          <form id="contact-form" class="mt-8 grid gap-5 sm:grid-cols-2" data-key={formKey} data-hub={hubUrl} data-site="acilles" data-routes={JSON.stringify(routes)} novalidate>
+            <div class="sm:col-span-2">
+              <label for="enquiry" class="block text-sm font-semibold text-navy">Enquiry type</label>
+              <select id="enquiry" name="enquiry" class="mt-2 w-full rounded-xl border border-navy/20 bg-mist px-4 py-3 text-sm focus:border-copper focus:outline-none">
+                {contacts.map((c) => <option value={c.key}>{c.label}</option>)}
+              </select>
+              <p id="route-note" class="mt-2 text-xs text-muted" aria-live="polite"></p>
+            </div>
+            <div>
+              <label for="name" class="block text-sm font-semibold text-navy">Full name *</label>
+              <input id="name" name="name" required autocomplete="name" class="mt-2 w-full rounded-xl border border-navy/20 bg-mist px-4 py-3 text-sm focus:border-copper focus:outline-none" />
+            </div>
+            <div>
+              <label for="org" class="block text-sm font-semibold text-navy">Organisation</label>
+              <input id="org" name="organisation" autocomplete="organization" class="mt-2 w-full rounded-xl border border-navy/20 bg-mist px-4 py-3 text-sm focus:border-copper focus:outline-none" />
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-semibold text-navy">Email *</label>
+              <input id="email" name="email" type="email" required autocomplete="email" class="mt-2 w-full rounded-xl border border-navy/20 bg-mist px-4 py-3 text-sm focus:border-copper focus:outline-none" />
+            </div>
+            <div>
+              <label for="phone" class="block text-sm font-semibold text-navy">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" class="mt-2 w-full rounded-xl border border-navy/20 bg-mist px-4 py-3 text-sm focus:border-copper focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="message" class="block text-sm font-semibold text-navy">Message *</label>
+              <textarea id="message" name="message" rows="6" required class="mt-2 w-full rounded-xl border border-navy/20 bg-mist px-4 py-3 text-sm focus:border-copper focus:outline-none"></textarea>
+            </div>
+            <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+            <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
+              <button type="submit" class="btn-primary">Send message</button>
+              <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Details -->
+      <aside class="space-y-6 lg:col-span-5">
+        <div class="rounded-xl bg-navy p-7 text-white">
+          <h2 class="text-xl font-semibold text-white">Head office</h2>
+          <address class="mt-4 space-y-3 text-sm text-white/80 not-italic">
+            <p>{company.address}</p>
+            <p>
+              {company.phones.map((p) => <a href={p.href} class="block text-lg font-semibold text-copper-light hover:text-white">{p.label}</a>)}
+            </p>
+            <p>
+              <a href={company.whatsapp} target="_blank" rel="noopener" class="underline decoration-copper/50 underline-offset-4 hover:text-white">Chat on WhatsApp</a>
+            </p>
+          </address>
+        </div>
+
+        <div class="card p-7">
+          <h2 class="text-xl font-semibold">Email us</h2>
+          <ul class="mt-4 divide-y divide-navy/10">
+            {
+              directory.map((c) => (
+                <li class="py-3">
+                  <p class="text-xs font-semibold tracking-wide text-muted uppercase">{c.team}</p>
+                  <a href={`mailto:${c.email}`} class="mt-1 block text-sm font-medium break-all text-copper hover:text-navy">{c.email}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="overflow-hidden rounded-xl">
+          <iframe
+            title="Map showing Lake View Road, Mabinton Estate, Ekeki, Yenagoa"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(company.mapQuery)}&output=embed`}
+            class="h-72 w-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type Route = { email: string; team: string; label: string };
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  if (form) {
+    const routes: Record<string, Route> = JSON.parse(form.dataset.routes || '{}');
+    const key = form.dataset.key || '';
+    const hub = form.dataset.hub || '';
+    const site = form.dataset.site || '';
+    const startedAt = Date.now();
+    const select = form.querySelector<HTMLSelectElement>('#enquiry')!;
+    const note = document.getElementById('route-note')!;
+    const status = document.getElementById('form-status')!;
+    const message = form.querySelector<HTMLTextAreaElement>('#message')!;
+
+    // Pre-select from ?enquiry=...&product=...
+    const params = new URLSearchParams(location.search);
+    const pre = params.get('enquiry');
+    if (pre && routes[pre]) select.value = pre;
+    const product = params.get('product');
+    const service = params.get('service');
+    if (service && !message.value) message.value = `Service: ${service}\n\nLocation of the site or job: \nScope and timeline: \n`;
+    if (product && !message.value) message.value = `I would like a quote for: ${product}\n\nQuantity: \nDelivery location: \n`;
+
+    const updateNote = () => {
+      const r = routes[select.value];
+      note.textContent = r ? `This goes to ${r.team} (${r.email}).` : '';
+    };
+    select.addEventListener('change', updateNote);
+    updateNote();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'text-sm';
+      if (!form.checkValidity()) {
+        status.textContent = 'Please fill in your name, a valid email and a message.';
+        status.classList.add('text-copper-dark');
+        form.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      if (data.get('botcheck')) return;
+      const r = routes[String(data.get('enquiry'))];
+      const subject = `[${r.label}] Website enquiry from ${data.get('name')}`;
+      const body = [
+        `Name: ${data.get('name')}`,
+        `Organisation: ${data.get('organisation') || '-'}`,
+        `Email: ${data.get('email')}`,
+        `Phone: ${data.get('phone') || '-'}`,
+        `Enquiry: ${r.label}`,
+        '',
+        String(data.get('message')),
+      ].join('\n');
+
+      if (hub) {
+        const hubBtn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+        hubBtn.disabled = true;
+        status.textContent = 'Sending…';
+        try {
+          const res = await fetch(`${hub}/api/public/enquiries`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              site,
+              type: String(data.get('enquiry')),
+              typeLabel: r.label,
+              name: data.get('name'),
+              organisation: data.get('organisation'),
+              email: data.get('email'),
+              phone: data.get('phone'),
+              message: data.get('message'),
+              page: location.href,
+              startedAt,
+            }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json.ok) {
+            status.textContent =
+              res.status === 400 && json.error ? json.error : json.error || `Sorry, we couldn’t send your message. Please email us at ${r.email}.`;
+            status.classList.add('text-copper-dark');
+            return;
+          }
+          form.reset();
+          updateNote();
+          status.textContent = 'Thank you — your message has been sent. We will get back to you shortly.';
+          status.classList.add('text-copper');
+        } catch {
+          status.textContent = `Sorry, we couldn’t send your message. Please email us at ${r.email}.`;
+          status.classList.add('text-copper-dark');
+        } finally {
+          hubBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (!key) {
+        // No form service configured: open the visitor's email app addressed to the right team.
+        location.href = `mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        status.textContent = `Opening your email app… If nothing happens, email us at ${r.email}.`;
+        return;
+      }
+
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: key,
+            subject,
+            from_name: 'Acilles International website',
+            replyto: data.get('email'),
+            route_to: `${r.team} <${r.email}>`,
+            name: data.get('name'),
+            email: data.get('email'),
+            phone: data.get('phone'),
+            organisation: data.get('organisation'),
+            enquiry: r.label,
+            message: data.get('message'),
+          }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message);
+        form.reset();
+        updateNote();
+        status.textContent = 'Thank you — your message has been sent. We will get back to you shortly.';
+        status.classList.add('text-copper');
+      } catch {
+        status.textContent = `Sorry, something went wrong. Please email us directly at ${r.email}.`;
+        status.classList.add('text-copper-dark');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

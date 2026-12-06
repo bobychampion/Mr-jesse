@@ -8,14 +8,14 @@ with its own build and its own domain.
 | `xanthosfarms/`  | Xanthos Farms website          | Astro        | https://www.xanthosfarms.com             |
 | `xanthosenergy/` | Xanthos Energy website         | Astro        | https://www.xanthosenergy.org (to confirm) |
 | `grouphub/`      | Xanthos Group Hub (staff app)  | Next.js      | https://hub.xanthosfarms.com             |
-| `acilles/`       | Acilles website (not built yet) | Astro       | to be decided                            |
+| `acilles/`       | Acilles International website  | Astro        | https://www.acilles.org (to confirm)     |
 
 ## Deploying each folder to its own domain
 
 On the hosting provider (Cloudflare Pages, Netlify or Vercel), create **one
 project per folder**, all connected to this same repository:
 
-| Setting           | Astro sites (`xanthosfarms`, `xanthosenergy`) | `grouphub`            |
+| Setting           | Astro sites (`xanthosfarms`, `xanthosenergy`, `acilles`) | `grouphub`            |
 | ----------------- | --------------------------------------------- | --------------------- |
 | Root directory    | the site's folder, e.g. `xanthosfarms`        | `grouphub`            |
 | Build command     | `npm run build`                               | `npm run build`       |

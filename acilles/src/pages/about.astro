@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company, leadership, values } from '../data/site';
+import sideImg from '../assets/images/projects/open-pavilion.jpg';
+import heroImg from '../assets/images/stock/road-construction.jpg';
+
+const facts = [
+  { k: 'Incorporated', v: company.incorporated },
+  { k: 'Registration', v: `RC ${company.rc}` },
+  { k: 'Head office', v: 'Ekeki, Yenagoa, Bayelsa State' },
+  { k: 'Focus', v: 'Construction, contracting, supply, agro, ICT, real estate' },
+];
+
+const scope = [
+  'Construction of residential, commercial and institutional buildings',
+  'Facilities maintenance',
+  'General contracts and civil works',
+  'Procurement and supply of furniture, equipment and accessories',
+  'Import and export',
+  'Agribusiness, from cultivation to distribution',
+  'ICT solutions: software, cybersecurity and IT consulting',
+  'Real estate and property management',
+];
+---
+
+<BaseLayout title="About Us" description="Acilles International Limited was incorporated in February 2023 in Yenagoa, Bayelsa State, as an integrated company for construction, general contracts, supply, agribusiness, ICT and real estate.">
+  <PageHero eyebrow="About us" title={company.tagline} lead="An integrated company working across construction, real estate, agribusiness, supply, ICT and general contracting." image={heroImg} imageAlt="A road under construction with heavy equipment" crumbs={[{ label: 'About' }]} />
+
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <SectionHeading eyebrow="Our story" title="Rooted in Bayelsa, working across many industries" />
+        <div class="prose-x mt-6 text-lg">
+          <p>
+            Acilles International Limited was incorporated in February 2023 and is headquartered in Yenagoa, Bayelsa State. It was set up to carry on general contracts, the construction of roads and buildings, representation, and the supply of goods and services.
+          </p>
+          <p>
+            Since then the company has grown to cover construction, real estate, agribusiness, sales of furniture and accessories, ICT solutions, import and export, and general contracting. Clients can come to one partner for the buildings, equipment and services their work depends on.
+          </p>
+          <p>
+            We are a Nigerian indigenous company committed to local content. On every project we give people from the host community the first opportunity for skilled and unskilled jobs.
+          </p>
+        </div>
+      </div>
+      <aside class="lg:col-span-5">
+        <dl class="card divide-y divide-navy/10">
+          {
+            facts.map((f) => (
+              <div class="flex justify-between gap-6 px-7 py-5">
+                <dt class="text-sm text-muted">{f.k}</dt>
+                <dd class="text-right text-sm font-semibold text-navy">{f.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="mt-6 rounded-xl bg-navy p-7 text-white">
+          <p class="eyebrow text-copper-light">Our promise</p>
+          <p class="mt-4 font-display text-2xl font-extrabold tracking-wide">{company.promise.join(' · ')}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="bg-mist py-20 lg:py-24">
+    <div class="container-x grid gap-8 md:grid-cols-2">
+      <div class="reveal card border-t-4 border-copper p-8 sm:p-10">
+        <p class="eyebrow">Mission</p>
+        <p class="mt-4 text-xl leading-relaxed font-semibold text-navy">To provide world-class construction, agribusiness, ICT and general contracting solutions to our clients in a safe environment.</p>
+      </div>
+      <div class="reveal card border-t-4 border-navy p-8 sm:p-10">
+        <p class="eyebrow">Vision</p>
+        <p class="mt-4 text-xl leading-relaxed font-semibold text-navy">A world where our diverse portfolio contributes to sustainable development, economic growth and technological advancement.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal">
+        <SectionHeading eyebrow="Scope of work" title="What we are equipped to do" />
+        <ul class="tick-list mt-8">
+          {scope.map((s) => <li>{s}</li>)}
+        </ul>
+        <a href="/services/" class="btn-dark mt-6">Explore our services</a>
+      </div>
+      <div class="reveal">
+        <Image src={sideImg} alt="An open-sided building with a steel roof and railings, built by Acilles International" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-mist py-20 lg:py-24">
+    <div class="container-x">
+      <SectionHeading eyebrow="Our values" title="What guides how we work" />
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          values.map((v) => (
+            <div class="reveal rounded-xl border border-navy/10 bg-white p-7">
+              <span class="block h-1 w-10 bg-copper"></span>
+              <h3 class="mt-5 text-lg font-bold">{v.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-bg bg-navy py-20 lg:py-24">
+    <div class="container-x">
+      <SectionHeading eyebrow="Leadership" title="The people behind Acilles International" light />
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {
+          leadership.map((l) => (
+            <div class="reveal rounded-xl border border-white/10 bg-white/5 p-7">
+              <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-copper font-display text-lg font-bold text-white">
+                {l.name.replace(/^(Mrs?|Dr|Engr)\.\s*/, '').split(' ').filter((w) => /^[A-Z][a-z]/.test(w)).slice(0, 2).map((w) => w[0]).join('')}
+              </span>
+              <h3 class="mt-5 text-lg font-bold text-white">{l.name}</h3>
+              <p class="mt-1 text-sm text-copper-light">{l.role}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-10 max-w-3xl text-sm leading-relaxed text-white/65">
+        Our directors are supported by COREN-registered civil engineers, chartered accountants, construction managers and experienced site crews.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="container-x">
+      <div class="flex flex-col items-start justify-between gap-6 rounded-2xl border border-navy/10 p-8 sm:flex-row sm:items-center sm:p-10">
+        <div>
+          <p class="eyebrow">The Xanthos family</p>
+          <p class="mt-3 max-w-xl text-lg text-navy">
+            Acilles International is a sister company of <strong>Xanthos Farms</strong>, an agribusiness and construction company, and <strong>Xanthos Energy</strong>, an energy services company.
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          {company.sisters.map((s) => <a href={s.url} class="btn-outline-dark">{s.name} ↗</a>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
