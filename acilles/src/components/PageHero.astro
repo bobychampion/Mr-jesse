@@ -13,37 +13,49 @@ interface Props {
 const { eyebrow, title, lead, image, imageAlt = '', crumbs = [] } = Astro.props;
 ---
 
-<section class="grid-bg relative isolate overflow-hidden bg-navy">
+<section class="relative isolate flex min-h-[72svh] items-end overflow-hidden bg-night lg:min-h-[80svh]">
   {
-    image && (
-      <>
-        <Image src={image} alt={imageAlt} widths={[640, 1024, 1600]} sizes="100vw" quality={65} class="absolute inset-0 -z-10 h-full w-full object-cover" loading="eager" fetchpriority="high" />
-        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-navy-900/95 via-navy/85 to-navy/40" />
-      </>
+    image ? (
+      <div class="absolute inset-0 -z-10 overflow-hidden">
+        <Image src={image} alt={imageAlt} widths={[640, 1024, 1600, 2000]} sizes="100vw" quality={68} class="kenburns h-full w-full object-cover" loading="eager" fetchpriority="high" />
+      </div>
+    ) : (
+      <div class="grid-bg absolute inset-0 -z-10" />
     )
   }
-  <svg class="pointer-events-none absolute -right-24 -bottom-24 -z-10 h-[28rem] w-[28rem] text-copper/15" viewBox="0 0 230 230" aria-hidden="true">
-    <path fill="currentColor" d="M0 226 C40 160 112 102 226 70 C140 112 92 160 58 226 Z" />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/55 to-night/30"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-night/80 via-night/20 to-transparent"></div>
+  <svg class="draw pointer-events-none absolute -right-10 bottom-0 -z-10 h-[90%] w-[60%] text-copper-light/30" viewBox="0 0 600 600" fill="none" stroke="currentColor" stroke-width="1" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path d="M600 40 C420 120 260 300 120 600" />
+    <path d="M600 110 C440 180 300 340 190 600" />
+    <path d="M600 180 C470 240 350 380 260 600" />
+    <path d="M600 250 C500 300 400 420 330 600" />
   </svg>
-  <div class="container-x py-16 sm:py-20 lg:py-24">
+
+  <div class="container-x pt-36 pb-16 sm:pb-20 lg:pb-24">
     {
       crumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" class="mb-6 text-xs text-white/60">
-          <ol class="flex flex-wrap items-center gap-2">
-            <li><a href="/" class="hover:text-white">Home</a></li>
+        <nav aria-label="Breadcrumb" class="reveal mb-8 text-[0.68rem] font-semibold tracking-[0.22em] text-white/55 uppercase">
+          <ol class="flex flex-wrap items-center gap-3">
+            <li><a href="/" class="link-line hover:text-white">Home</a></li>
             {crumbs.map((c) => (
-              <li class="flex items-center gap-2">
-                <span aria-hidden="true">/</span>
-                {c.href ? <a href={c.href} class="hover:text-white">{c.label}</a> : <span aria-current="page" class="text-white">{c.label}</span>}
+              <li class="flex items-center gap-3">
+                <span aria-hidden="true" class="h-px w-4 bg-white/40" />
+                {c.href ? <a href={c.href} class="link-line hover:text-white">{c.label}</a> : <span aria-current="page" class="text-white">{c.label}</span>}
               </li>
             ))}
           </ol>
         </nav>
       )
     }
-    {eyebrow && <p class="eyebrow text-copper-light">{eyebrow}</p>}
-    <h1 class="mt-4 max-w-3xl text-4xl leading-tight font-bold text-white sm:text-5xl">{title}</h1>
-    {lead && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{lead}</p>}
-    <slot />
+    {eyebrow && <p class="eyebrow reveal text-copper-light">{eyebrow}</p>}
+    <h1 data-split class="display mt-5 max-w-4xl text-4xl text-white sm:text-5xl lg:text-6xl">{title}</h1>
+    {lead && <p class="reveal mt-7 max-w-2xl text-lg leading-relaxed text-white/80" style="--d:.35s">{lead}</p>}
+    <div class="reveal" style="--d:.5s"><slot /></div>
+  </div>
+
+  <div class="absolute bottom-0 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-[0.6rem] font-semibold tracking-[0.3em] text-white/50 uppercase sm:flex" aria-hidden="true">
+    <span>Scroll</span>
+    <span class="scroll-cue relative block h-12 w-px overflow-hidden bg-white/20"></span>
   </div>
 </section>

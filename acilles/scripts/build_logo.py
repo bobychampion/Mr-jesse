@@ -1,6 +1,6 @@
 """Generate the Acilles International logo as SVG files (simplified from the company profile cover).
 
-The mark is an "A": a navy leg, a copper leg (the excavator arm on the original) and a
+The mark is an "A": a navy leg, a bronze leg (the excavator arm on the original) and a
 navy sweep for the crossbar. Text is converted to outlines from Montserrat (SIL Open
 Font License), so the SVGs render the same everywhere without the font installed.
 
@@ -23,7 +23,7 @@ OUT = ROOT / "src" / "assets" / "brand"
 PUB = ROOT / "public"
 OUT.mkdir(parents=True, exist_ok=True)
 
-COPPER = "#C8602A"
+COPPER = "#B08A55"  # bronze, to match the site palette (was copper #C8602A)
 NAVY = "#1B3A6B"
 WHITE = "#FFFFFF"
 
@@ -63,7 +63,7 @@ def mark(dark=NAVY, accent=COPPER):
 def logo(reverse=False, tagline=True):
     dark = WHITE if reverse else NAVY
     sub = COPPER
-    tag = "#C9D3E3" if reverse else NAVY
+    tag = "#D8D0C2" if reverse else NAVY
     tx = 252
     a_d, a_w = bold.path("ACILLES", tx, 118, 112, tracking=0.0)
     i_d, i_w = bold.path("INTERNATIONAL LIMITED", tx + 2, 188, 40, tracking=0.0)

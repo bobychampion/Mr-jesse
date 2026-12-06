@@ -1,18 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import mark from '../assets/brand/acilles-mark.svg';
 ---
 
 <BaseLayout title="Page not found">
-  <section class="container-x flex flex-col items-center py-28 text-center">
-    <img src={mark.src} alt="" width="96" height="96" class="h-24 w-24" />
-    <p class="eyebrow mt-8">Error 404</p>
-    <h1 class="mt-3 text-4xl font-bold sm:text-5xl">This page isn’t on site</h1>
-    <p class="mt-4 max-w-md text-muted">The page you are looking for may have moved. Try one of these instead:</p>
-    <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <a href="/" class="btn-primary">Home</a>
-      <a href="/services/" class="btn-outline-dark">Our services</a>
-      <a href="/contact/" class="btn-outline-dark">Contact us</a>
+  <section class="grid-bg relative flex min-h-[100svh] items-center overflow-hidden bg-night text-white">
+    <p class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-[38vw] leading-none font-bold text-white/[0.04] select-none" aria-hidden="true">404</p>
+    <div class="container-x relative flex flex-col items-center pt-24 text-center">
+      <p class="eyebrow reveal text-copper-light">Error 404</p>
+      <h1 data-split class="display mt-6 text-4xl text-white sm:text-6xl">This page isn’t on site</h1>
+      <p class="reveal mt-6 max-w-md text-white/70" style="--d:.3s">The page you are looking for may have moved. Try one of these instead:</p>
+      <div class="reveal mt-10 flex flex-wrap justify-center gap-3" style="--d:.45s">
+        <a href="/" class="btn-copper">Home</a>
+        <a href="/services/" class="btn-glass">Our services</a>
+        <a href="/contact/" class="btn-glass">Contact us</a>
+      </div>
     </div>
   </section>
 </BaseLayout>
