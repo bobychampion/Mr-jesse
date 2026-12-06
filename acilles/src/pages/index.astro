@@ -36,7 +36,7 @@ const SLIDE_MS = 6500;
 
 <BaseLayout>
   <!-- Hero: full-screen photo slider -->
-  <section id="hero" class="relative isolate h-[100svh] min-h-[38rem] overflow-hidden bg-night text-white" style={`--slide-ms:${SLIDE_MS}ms`} data-slide-ms={SLIDE_MS} aria-roledescription="carousel" aria-label="Acilles International at work">
+  <section id="hero" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night text-white" style={`--slide-ms:${SLIDE_MS}ms`} data-slide-ms={SLIDE_MS} aria-roledescription="carousel" aria-label="Acilles International at work">
     {
       slides.map((s, i) => (
         <div class:list={['hero-slide absolute inset-0 overflow-hidden', i === 0 && 'is-active']} aria-hidden={i !== 0 ? 'true' : undefined}>
@@ -47,9 +47,9 @@ const SLIDE_MS = 6500;
     <div class="absolute inset-0 z-[2] bg-gradient-to-t from-night via-night/40 to-night/50"></div>
     <div class="absolute inset-0 z-[2] bg-gradient-to-r from-night/75 via-night/25 to-transparent"></div>
 
-    <div class="relative z-[3] container-x flex h-full flex-col justify-end pb-36 sm:pb-40">
+    <div class="relative z-[3] container-x flex flex-1 flex-col justify-end pt-28 pb-36 sm:pb-40 lg:pt-32">
       <p class="eyebrow reveal text-copper-light">{company.strapline}</p>
-      <h1 data-split class="display mt-6 max-w-5xl text-[2.6rem] text-white sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
+      <h1 data-split class="display mt-6 max-w-5xl text-[clamp(2.2rem,min(8.5vw,10.5svh),5.5rem)] text-white">
         Building futures, <span class="accent text-gold">sowing growth,</span> connecting worlds
       </h1>
       <p class="reveal mt-7 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg" style="--d:.5s">
