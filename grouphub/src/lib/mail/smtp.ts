@@ -7,10 +7,27 @@ import type { ConnSettings } from "./imap";
 
 export type SmtpSettings = Pick<MailboxRow, "host" | "smtpPort" | "security" | "username"> & { password: string };
 
+/**
+ * The name the Hub gives when it greets the mail server (SMTP HELO). Left to
+ * Nodemailer it is the machine name, which on Netlify is a bare internal address
+ * ("[169.254.5.13]") and on a Windows PC "[127.0.0.1]": spam filters such as
+ * Namecheap's outgoing one count that against the message. SMTP_HELO_NAME
+ * overrides it; otherwise the Hub's own public address is used.
+ */
+export function heloName() {
+  if (process.env.SMTP_HELO_NAME) return process.env.SMTP_HELO_NAME;
+  try {
+    const host = new URL(process.env.BETTER_AUTH_URL ?? "").hostname;
+    if (host.includes(".") && !/^[\d.]+$/.test(host) && !host.endsWith(".localhost")) return host;
+  } catch {}
+  return "hub.xanthosfarms.com";
+}
+
 export function transportFor(s: SmtpSettings) {
   return nodemailer.createTransport({
     host: s.host,
     port: s.smtpPort,
+    name: heloName(),
     secure: s.security === "ssl",
     requireTLS: s.security === "starttls",
     ignoreTLS: s.security === "none",

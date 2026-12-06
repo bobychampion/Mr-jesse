@@ -1,5 +1,6 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { heloName } from "./smtp";
 
 /**
  * Alerts and reminders the Hub sends by itself (not from a person's mailbox).
@@ -16,7 +17,10 @@ export async function sendSystemMail(msg: { to: string[]; subject: string; text:
     console.info(`[hub mail off] Would send "${msg.subject}" to ${msg.to.length} people. Set SYSTEM_SMTP_URL to send alerts.`);
     return false;
   }
-  const transport = nodemailer.createTransport(url);
+  // ?name= in the URL sets the greeting name (see heloName), unless the URL already has one.
+  const withName = new URL(url);
+  if (!withName.searchParams.has("name")) withName.searchParams.set("name", heloName());
+  const transport = nodemailer.createTransport(withName.toString());
   try {
     // One message per person, so nobody sees who else got it.
     for (const to of msg.to) {
