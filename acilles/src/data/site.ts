@@ -20,23 +20,32 @@ import maizeField from '../assets/images/stock/maize-field.jpg';
 import cocoaPods from '../assets/images/stock/cocoa-pods-tree.jpg';
 import excavatorSite from '../assets/images/stock/excavator-site.jpg';
 
+import editable from './editable.json';
+
+/**
+ * Contact details, taglines, the notice banner and news come from
+ * editable.json, which the Group Hub edits (Websites > Edit website).
+ */
+export const site = editable;
+const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
+
 export const company = {
   name: 'Acilles International Limited',
   shortName: 'Acilles International',
-  tagline: 'Building Futures, Sowing Growth, Connecting Worlds',
-  strapline: 'Construction · Agro · ICT · Real Estate',
+  tagline: editable.tagline,
+  strapline: editable.strapline,
   promise: ['Expertise', 'Reliability', 'Sustainability'],
   rc: '6884790',
   incorporated: '22 February 2023',
   foundingDate: '2023-02-22',
-  address: '27 Lake View Road, Mabinton Estate, Ekeki, Yenagoa, Bayelsa State, Nigeria',
-  addressShort: '27 Lake View Road, Mabinton Estate, Ekeki, Yenagoa',
-  phones: [{ label: '+234 803 737 6043', href: 'tel:+2348037376043' }],
-  whatsapp: 'https://wa.me/2348037376043',
-  email: 'info@acilles.org',
+  address: editable.contact.address,
+  addressShort: editable.contact.addressShort,
+  phones: editable.contact.phones.map((p) => ({ label: p, href: telHref(p) })),
+  whatsapp: `https://wa.me/${editable.contact.whatsapp}`,
+  email: editable.contact.email,
   /** Staff email login. Set once company email is set up; the "Staff Webmail" link is hidden while empty. */
   webmail: '',
-  mapQuery: 'Lake View Road, Mabinton Estate, Ekeki, Yenagoa, Bayelsa State, Nigeria',
+  mapQuery: editable.contact.mapQuery,
   sisters: [
     { name: 'Xanthos Farms', url: 'https://www.xanthosfarms.com' },
     { name: 'Xanthos Energy', url: 'https://www.xanthosenergy.org' },

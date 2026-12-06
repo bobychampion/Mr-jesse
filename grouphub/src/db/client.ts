@@ -8,7 +8,8 @@ import * as schema from "./schema";
 
 /**
  * Database connection.
- * - Production / staging: set DATABASE_URL=postgres://... (real PostgreSQL).
+ * - Production / staging: set DATABASE_URL=postgres://... (real PostgreSQL,
+ *   e.g. Neon's free plan; use its pooled connection string, the host with -pooler).
  * - Local development: leave DATABASE_URL empty and an embedded PGlite database
  *   is stored in ./.data/pglite (no install needed).
  *
@@ -20,7 +21,10 @@ const closers: (() => Promise<void>)[] = [];
 function create() {
   const url = process.env.DATABASE_URL;
   if (url && url.startsWith("postgres")) {
-    const pool = new Pool({ connectionString: url, max: 10 });
+    // Serverless instances are many and short-lived: a few connections each,
+    // closed when idle, so the database's connection limit is never reached.
+    const serverless = Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.HUB_SERVERLESS);
+    const pool = new Pool({ connectionString: url, max: serverless ? 2 : 10, idleTimeoutMillis: serverless ? 5_000 : 30_000 });
     closers.push(() => pool.end());
     return drizzlePg(pool, { schema });
   }

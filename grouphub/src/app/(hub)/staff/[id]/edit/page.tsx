@@ -33,7 +33,6 @@ export default async function EditStaffPage({ params }: PageProps<"/staff/[id]/e
           nextOfKinPhone: s.nextOfKinPhone ?? "",
           notes: s.notes ?? "",
         }}
-        hasPhoto={Boolean(s.photoPath)}
         submitLabel="Save changes"
         cancelHref={`/staff/${id}`}
       />

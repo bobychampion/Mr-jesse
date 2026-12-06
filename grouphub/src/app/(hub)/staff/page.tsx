@@ -4,7 +4,7 @@ import { Search, UserPlus, Users, KeyRound, Phone } from "lucide-react";
 import { getViewer } from "@/lib/viewer";
 import { listStaff, staffCompanies } from "@/lib/staff";
 import { CompanyBadge } from "@/components/company-badge";
-import { Avatar, staffPhotoUrl } from "@/components/avatar";
+import { Avatar } from "@/components/avatar";
 
 export const metadata = { title: "Staff" };
 
@@ -88,7 +88,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
           {rows.map((r) => (
             <li key={r.s.id}>
               <Link href={`/staff/${r.s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-canvas/60 sm:px-5">
-                <Avatar name={r.s.name} src={staffPhotoUrl(r.s)} size={40} />
+                <Avatar name={r.s.name} size={40} />
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="truncate font-medium">
                     {r.s.name}

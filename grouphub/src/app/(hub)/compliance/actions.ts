@@ -9,7 +9,7 @@ import { getViewer, roleIn } from "@/lib/viewer";
 import { canManageCompliance, ensureObligations, loadObligation, loadTemplate, redateOpenItems } from "@/lib/compliance";
 import { dueDateFor, parseNaira, periodLabel } from "@/lib/compliance-meta";
 import { todayLagos } from "@/lib/document-meta";
-import { discardStored, saveUpload, UploadError } from "@/lib/storage";
+import { driveField } from "@/lib/drive";
 
 export type ComplianceFormState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -34,29 +34,12 @@ export async function markFiled(id: string, _: ComplianceFormState, form: FormDa
   const reference = String(form.get("reference") ?? "").trim().slice(0, 120) || null;
   const notes = String(form.get("notes") ?? "").trim().slice(0, 1000) || null;
 
-  const f = form.get("proof");
-  const file = f instanceof File && f.size > 0 ? f : null;
-  let proof: { proofPath: string; proofName: string; proofMime: string; proofSize: number } | null = null;
-  if (file) {
-    try {
-      const s = await saveUpload(file, `${found.company.slug}-compliance`);
-      proof = { proofPath: s.filePath, proofName: s.fileName, proofMime: s.mimeType, proofSize: s.sizeBytes };
-    } catch (e) {
-      if (e instanceof UploadError) return { error: e.message, fields: echo(form) };
-      throw e;
-    }
-  }
-  try {
-    await db
-      .update(obligation)
-      .set({ status: "filed", filedOn, filedBy: viewer.user.id, amountKobo, reference, notes, ...proof })
-      .where(eq(obligation.id, id));
-  } catch (e) {
-    if (proof) await discardStored(proof.proofPath);
-    throw e;
-  }
-  // A replaced proof file goes.
-  if (proof && found.o.proofPath) await discardStored(found.o.proofPath).catch(() => {});
+  const link = driveField(form, "proofUrl");
+  if (link.error) return { error: link.error, fields: echo(form) };
+  await db
+    .update(obligation)
+    .set({ status: "filed", filedOn, filedBy: viewer.user.id, amountKobo, reference, notes, ...(link.url && { proofUrl: link.url }) })
+    .where(eq(obligation.id, id));
   await log(viewer.user.id, found.o.companyId, "compliance.filed", `${found.t.name}, ${periodLabel(found.o.period)}`, { obligationId: id });
   revalidatePath("/compliance", "layout");
   redirect(`/compliance/${id}?filed=1`);
@@ -73,7 +56,7 @@ export async function markNotApplicable(id: string) {
   redirect(`/compliance/${id}`);
 }
 
-/** Undo "filed" or "not needed". The proof file is kept until a new one replaces it. */
+/** Undo "filed" or "not needed". The receipt link is kept until a new one replaces it. */
 export async function reopen(id: string) {
   const viewer = await getViewer();
   const found = await loadObligation(viewer, id);

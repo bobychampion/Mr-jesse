@@ -14,7 +14,7 @@ export default async function EditDocumentPage({ params }: PageProps<"/documents
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Edit document</h1>
-        <p className="mt-1 text-muted">{company.name}. To replace the file with a renewed copy, use “Upload renewed copy” on the document page instead.</p>
+        <p className="mt-1 text-muted">{company.name}. To add a renewed copy, use “Add renewed copy” on the document page instead.</p>
       </div>
       <DocumentForm
         action={updateDocument.bind(null, id)}

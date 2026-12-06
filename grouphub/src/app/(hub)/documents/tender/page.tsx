@@ -24,7 +24,7 @@ export default async function TenderPage({ searchParams }: PageProps<"/documents
       </Link>
       <div>
         <h1 className="text-2xl font-bold">Tender pack</h1>
-        <p className="mt-1 text-muted">Tick the documents a tender asks for and download them as one ZIP file, with a cover index listing each one.</p>
+        <p className="mt-1 text-muted">Tick the documents a tender asks for and download a cover index (PDF). Each title in it opens the scan in Google Drive. Put copies in a Drive folder for the tender and share that folder with the cover index.</p>
       </div>
 
       {!chosen ? (

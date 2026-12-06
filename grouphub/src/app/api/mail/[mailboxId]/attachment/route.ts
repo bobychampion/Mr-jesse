@@ -1,7 +1,7 @@
 import { getViewer } from "@/lib/viewer";
 import { loadUsable } from "@/lib/mail/access";
 import { getMessage } from "@/lib/mail/imap";
-import { contentDisposition, INLINE_TYPES } from "@/lib/storage";
+import { contentDisposition, INLINE_TYPES } from "@/lib/http";
 
 /** Download one attachment of a message, after checking the viewer may use the mailbox. */
 export async function GET(req: Request, { params }: RouteContext<"/api/mail/[mailboxId]/attachment">) {

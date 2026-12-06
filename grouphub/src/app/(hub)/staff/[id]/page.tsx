@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { ArrowLeft, Pencil, FileText, Download, Trash2, KeyRound, Mail, Phone } from "lucide-react";
+import { ArrowLeft, Pencil, FileText, ExternalLink, Trash2, KeyRound, Mail, Phone } from "lucide-react";
 import { db } from "@/db/client";
 import { staffFile } from "@/db/schema";
 import { getViewer } from "@/lib/viewer";
 import { canControlAccount, loadStaff } from "@/lib/staff";
 import { fileKindLabel, roleLabels, shortDate, yearsBetween } from "@/lib/staff-meta";
 import { todayLagos } from "@/lib/document-meta";
-import { Avatar, staffPhotoUrl } from "@/components/avatar";
+import { Avatar } from "@/components/avatar";
 import { CompanyBadge } from "@/components/company-badge";
 import { ActionButton } from "../../mail/confirm-button";
 import { changeRole, deleteStaffFile, exitStaff, grantAccess, reinstateStaff, removeAccess, resetPassword, uploadStaffFile } from "../actions";
@@ -20,7 +20,6 @@ export async function generateMetadata({ params }: PageProps<"/staff/[id]">) {
   return { title: found?.s.name ?? "Staff" };
 }
 
-const size = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 export default async function StaffRecordPage({ params, searchParams }: PageProps<"/staff/[id]">) {
   const { id } = await params;
@@ -60,7 +59,7 @@ export default async function StaffRecordPage({ params, searchParams }: PageProp
       {sp.removed && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Hub access removed. They can no longer open {company.shortName} in the Hub.</p>}
 
       <div className="panel flex flex-wrap items-center gap-5 p-5 sm:p-6">
-        <Avatar name={s.name} src={staffPhotoUrl(s)} size={72} />
+        <Avatar name={s.name} size={72} />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold">{s.name}</h1>
           <p className="text-muted">{[s.jobTitle, s.department].filter(Boolean).join(" · ") || "No job title yet"}</p>
@@ -138,7 +137,7 @@ export default async function StaffRecordPage({ params, searchParams }: PageProp
           <p className="mt-3 text-sm text-muted">No access: they have left the company.</p>
         ) : (
           <div className="mt-3 space-y-4">
-            <p className="text-sm text-muted">They can’t sign in to the Hub yet. Not everyone needs to: add access only for people who will read mail, messages or documents here.</p>
+            <p className="text-sm text-muted">They can’t sign in to the Hub yet. Not everyone needs to: add access only for people who will use mail, tasks or documents here.</p>
             <GrantAccessForm action={grantAccess.bind(null, id)} roles={roles} email={s.email ?? ""} />
           </div>
         )}
@@ -148,24 +147,22 @@ export default async function StaffRecordPage({ params, searchParams }: PageProp
         <h2 id="files-h" className="font-semibold">
           Staff papers
         </h2>
-        <p className="mt-1 text-sm text-muted">CV, ID and certificates. Only the owner and {company.shortName} admins can open these, and each opening is logged.</p>
-        {sp.uploaded && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Uploaded.</p>}
+        <p className="mt-1 text-sm text-muted">CV, ID and certificates, kept in Google Drive. Only the owner and {company.shortName} admins see these links. Keep staff papers in a Drive folder that only they can open.</p>
+        {sp.uploaded && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Added.</p>}
         {files.length > 0 && (
           <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
             {files.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                <a href={`/api/staff/files/${f.id}`} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate font-medium hover:underline">
-                  {f.fileName}
+                <a href={f.driveUrl} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate font-medium hover:underline">
+                  {f.label}
                 </a>
-                <span className="text-muted">
-                  {fileKindLabel(f.kind)} · {size(f.sizeBytes)}
-                </span>
-                <a href={`/api/staff/files/${f.id}?download`} className="rounded-md p-1.5 text-muted hover:bg-canvas hover:text-ink" aria-label={`Download ${f.fileName}`}>
-                  <Download className="h-4 w-4" aria-hidden="true" />
+                <span className="text-muted">{fileKindLabel(f.kind)}</span>
+                <a href={f.driveUrl} target="_blank" rel="noopener noreferrer" className="rounded-md p-1.5 text-muted hover:bg-canvas hover:text-ink" aria-label={`Open ${f.label} in Drive`}>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
-                <ActionButton action={deleteStaffFile.bind(null, f.id)} confirmText={`Delete ${f.fileName}? This can’t be undone.`} className="rounded-md p-1.5 text-muted hover:bg-red-50 hover:text-red-700">
-                  <Trash2 className="h-4 w-4" aria-label={`Delete ${f.fileName}`} />
+                <ActionButton action={deleteStaffFile.bind(null, f.id)} confirmText={`Remove the link to ${f.label}? The file stays in Google Drive.`} className="rounded-md p-1.5 text-muted hover:bg-red-50 hover:text-red-700">
+                  <Trash2 className="h-4 w-4" aria-label={`Remove ${f.label}`} />
                 </ActionButton>
               </li>
             ))}

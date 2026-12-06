@@ -107,7 +107,7 @@ export function ComposeForm({
 
       <div>
         <label htmlFor="files" className="label">
-          Attach files <span className="font-normal text-muted">(optional, up to 20 MB in all)</span>
+          Attach files <span className="font-normal text-muted">(optional, up to 4.5 MB in all; for bigger files, paste a Google Drive link)</span>
         </label>
         <input
           id="files"

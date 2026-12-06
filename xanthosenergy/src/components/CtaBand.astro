@@ -1,4 +1,6 @@
 ---
+import { company } from '../data/site';
+
 interface Props {
   title?: string;
   text?: string;
@@ -9,7 +11,7 @@ const {
   title = 'Have a project, a spill or a waste stream to manage?',
   text = 'Tell us what you need. Our team will come back to you with a clear scope, method and quote.',
   primary = { label: 'Request a Quote', href: '/contact/?enquiry=quote' },
-  secondary = { label: 'Call Us', href: 'tel:+2347035545186' },
+  secondary = { label: 'Call Us', href: company.phones[0].href },
 } = Astro.props;
 ---
 

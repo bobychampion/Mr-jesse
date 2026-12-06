@@ -1,0 +1,22 @@
+{
+  "_about": "Edited from the Xanthos Group Hub (Websites > Edit website). Changes here rebuild the site automatically.",
+  "tagline": "Building Today for a Better Tomorrow",
+  "strapline": "Construction · Energy · Infrastructure",
+  "contact": {
+    "address": "No. 27 Ididie Hotel Road, Ekeki, Yenagoa, Bayelsa State, Nigeria",
+    "addressShort": "27 Ididie Hotel Road, Ekeki, Yenagoa",
+    "phones": [
+      "+234 703 554 5186",
+      "+234 803 737 6043"
+    ],
+    "whatsapp": "2347035545186",
+    "email": "info@xanthosenergy.org",
+    "mapQuery": "Ididie Hotel Road, Ekeki, Yenagoa, Bayelsa State, Nigeria"
+  },
+  "banner": {
+    "show": false,
+    "text": "",
+    "link": ""
+  },
+  "news": []
+}

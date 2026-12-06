@@ -1,0 +1,21 @@
+{
+  "_about": "Edited from the Xanthos Group Hub (Websites > Edit website). Changes here rebuild the site automatically.",
+  "tagline": "Cultivating Prosperity for a Sustaining Tomorrow",
+  "strapline": "Sustainable Farming | Healthy Food | Brighter Tomorrow",
+  "contact": {
+    "address": "Plot 527 Imiringi Industrial Layout, Yenagoa, Bayelsa State, Nigeria",
+    "addressShort": "Imiringi Industrial Layout, Yenagoa",
+    "phones": [
+      "+234 703 554 5186"
+    ],
+    "whatsapp": "2347035545186",
+    "email": "info@xanthosfarms.com",
+    "mapQuery": "Imiringi Industrial Layout, Yenagoa, Bayelsa State, Nigeria"
+  },
+  "banner": {
+    "show": false,
+    "text": "",
+    "link": ""
+  },
+  "news": []
+}

@@ -12,7 +12,7 @@ import { parseRecipients } from "@/lib/mail/addresses";
 import { clearUnread, forget, getMessage, saveSent, setFlag, trash } from "@/lib/mail/imap";
 import { checkConnection, explain, sendFrom } from "@/lib/mail/smtp";
 import { seal } from "@/lib/secret-box";
-import { MAX_UPLOAD_BYTES } from "@/lib/storage";
+import { MAX_MAIL_ATTACHMENTS_BYTES } from "@/lib/http";
 
 export type MailFormState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -61,7 +61,7 @@ export async function sendMessage(_: MailFormState, form: FormData): Promise<Mai
     for (const a of orig.attachments) if (keep.includes(a.index)) attachments.push({ filename: a.filename, content: a.content, contentType: a.contentType });
   }
   const total = attachments.reduce((n, a) => n + a.content.length, 0);
-  if (total > MAX_UPLOAD_BYTES) return fail(`Attachments add up to more than ${MAX_UPLOAD_BYTES / 1024 / 1024} MB. Send fewer or smaller files.`);
+  if (total > MAX_MAIL_ATTACHMENTS_BYTES) return fail("Attachments add up to more than 4.5 MB. Send fewer or smaller files, or share a Google Drive link in the email instead.");
 
   let references: string[] = [];
   try {

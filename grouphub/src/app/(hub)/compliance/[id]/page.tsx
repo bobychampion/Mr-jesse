@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, ne } from "drizzle-orm";
-import { ArrowLeft, Download, ExternalLink, Paperclip } from "lucide-react";
+import { ArrowLeft, ExternalLink, Paperclip } from "lucide-react";
 import { db } from "@/db/client";
 import { obligation, user } from "@/db/schema";
 import { getViewer } from "@/lib/viewer";
 import { loadObligation } from "@/lib/compliance";
 import { frequencyLabel, naira, periodLabel, ruleText } from "@/lib/compliance-meta";
-import { formatBytes, formatDate, todayLagos } from "@/lib/document-meta";
-import { ACCEPT, INLINE_TYPES } from "@/lib/storage";
+import { formatDate, todayLagos } from "@/lib/document-meta";
+import { drivePreviewUrl } from "@/lib/drive";
 import { CompanyBadge } from "@/components/company-badge";
 import { DuePill } from "../due-pill";
 import { markFiled, markNotApplicable, reopen } from "../actions";
@@ -114,28 +114,16 @@ export default async function ObligationPage({ params, searchParams }: PageProps
             </p>
           )}
 
-          {o.proofPath && o.proofMime && (
+          {o.proofUrl && (
             <section className="panel overflow-hidden" aria-label="Receipt">
-              {o.proofMime === "application/pdf" ? (
-                <iframe src={`/api/compliance/${o.id}/proof`} title="Receipt" className="h-[60vh] min-h-80 w-full bg-canvas" />
-              ) : INLINE_TYPES.has(o.proofMime) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/api/compliance/${o.id}/proof`} alt="Receipt" className="mx-auto max-h-[60vh] w-auto" />
-              ) : null}
+              {drivePreviewUrl(o.proofUrl) && <iframe src={drivePreviewUrl(o.proofUrl)!} title="Receipt" className="h-[60vh] min-h-80 w-full bg-canvas" />}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-sm">
                 <span className="flex min-w-0 items-center gap-1.5 truncate text-muted">
-                  <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" /> {o.proofName} · {formatBytes(o.proofSize ?? 0)}
+                  <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" /> Receipt in Google Drive
                 </span>
-                <span className="flex gap-4">
-                  {INLINE_TYPES.has(o.proofMime) && (
-                    <a href={`/api/compliance/${o.id}/proof`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-medium hover:underline">
-                      Open <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
-                  <a href={`/api/compliance/${o.id}/proof?download=1`} className="inline-flex items-center gap-1 font-medium hover:underline">
-                    Download <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </span>
+                <a href={o.proofUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium hover:underline">
+                  Open in Drive <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
             </section>
           )}
@@ -144,8 +132,7 @@ export default async function ObligationPage({ params, searchParams }: PageProps
             <FileForm
               key={o.status}
               action={markFiled.bind(null, o.id)}
-              accept={ACCEPT}
-              hasProof={Boolean(o.proofPath)}
+              hasProof={Boolean(o.proofUrl)}
               edit={o.status === "filed"}
               initial={{ filedOn: o.filedOn ?? today, amount, reference: o.reference ?? "", notes: o.notes ?? "" }}
             />

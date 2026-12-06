@@ -11,7 +11,6 @@ export function StaffForm({
   action,
   companies,
   initial = {},
-  hasPhoto,
   submitLabel,
   cancelHref,
 }: {
@@ -19,7 +18,6 @@ export function StaffForm({
   /** Omit when editing: a record stays with its company. */
   companies?: { id: string; name: string }[];
   initial?: Values;
-  hasPhoto?: boolean;
   submitLabel: string;
   cancelHref: string;
 }) {
@@ -73,24 +71,6 @@ export function StaffForm({
         {field("nextOfKinName", "Next of kin")}
         {field("nextOfKinPhone", "Next of kin’s phone", { type: "tel" })}
       </fieldset>
-
-      <div>
-        <label htmlFor="photo" className="label">
-          Photo <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <input
-          id="photo"
-          name="photo"
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp"
-          className="field file:mr-3 file:rounded-md file:border-0 file:bg-canvas file:px-3 file:py-1 file:text-sm file:font-medium"
-        />
-        {hasPhoto && (
-          <label className="mt-2 flex items-center gap-2 text-sm">
-            <input type="checkbox" name="removePhoto" className="h-4 w-4" /> Remove the current photo
-          </label>
-        )}
-      </div>
 
       <div>
         <label htmlFor="notes" className="label">

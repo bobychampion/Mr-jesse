@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Download, Pencil, ExternalLink, FileText } from "lucide-react";
-import { categoryLabel, formatBytes, formatDate, REMINDER_DAYS, todayLagos } from "@/lib/document-meta";
-import { ACCEPT, INLINE_TYPES } from "@/lib/storage";
+import { ArrowLeft, Pencil, ExternalLink, FileText } from "lucide-react";
+import { categoryLabel, formatDate, REMINDER_DAYS, todayLagos } from "@/lib/document-meta";
+import { drivePreviewUrl } from "@/lib/drive";
 import { CompanyBadge } from "@/components/company-badge";
 import { ExpiryPill } from "../expiry-pill";
 import { archiveDocument, uploadVersion } from "../actions";
@@ -20,7 +20,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
   const sp = await searchParams;
   const { doc, company, versions, current, canEdit, canArchive } = await loadDocument(id);
   const today = todayLagos();
-  const notice = sp.added ? "Document saved." : sp.uploaded ? "File uploaded." : null;
+  const notice = sp.added ? "Document saved." : sp.uploaded ? "New copy saved." : null;
   const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" }).format(d);
 
   return (
@@ -44,8 +44,8 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
         </div>
         <div className="flex flex-wrap gap-2">
           {current && (
-            <a href={`/api/files/${current.id}?download=1`} className="btn-ghost">
-              <Download className="h-4 w-4" aria-hidden="true" /> Download
+            <a href={current.driveUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open in Drive
             </a>
           )}
           {canEdit && (
@@ -61,35 +61,24 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
         <div className="space-y-6">
           {current ? (
             <section className="panel overflow-hidden" aria-label="Preview">
-              {current.mimeType === "application/pdf" ? (
-                <iframe src={`/api/files/${current.id}`} title={`Preview of ${doc.title}`} className="h-[70vh] min-h-96 w-full bg-canvas" />
-              ) : INLINE_TYPES.has(current.mimeType) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/api/files/${current.id}`} alt={`Scan of ${doc.title}`} className="mx-auto max-h-[70vh] w-auto" />
+              {drivePreviewUrl(current.driveUrl) ? (
+                <iframe src={drivePreviewUrl(current.driveUrl)!} title={`Preview of ${doc.title}`} className="h-[70vh] min-h-96 w-full bg-canvas" allow="autoplay" />
               ) : (
                 <div className="flex flex-col items-center px-6 py-12 text-center">
                   <FileText className="h-8 w-8 text-muted" aria-hidden="true" />
-                  <p className="mt-3 font-medium">{current.fileName}</p>
-                  <p className="text-sm text-muted">No preview for this file type. Download it to open.</p>
+                  <p className="mt-3 text-sm text-muted">No preview for this link. Open it in Drive.</p>
                 </div>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-sm">
-                <span className="truncate text-muted">
-                  {current.fileName} · {formatBytes(current.sizeBytes)}
-                </span>
-                {INLINE_TYPES.has(current.mimeType) && (
-                  <a href={`/api/files/${current.id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-medium hover:underline">
-                    Open full size <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
+              <p className="border-t border-line px-4 py-2.5 text-xs text-muted">
+                The preview shows when you are signed in to a Google account that can open the file. Sharing is set in Google Drive.
+              </p>
             </section>
           ) : (
             <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/50 p-5 text-sm text-amber-900">
-              No file yet. {canEdit ? "Upload the scan when you have it." : "Ask an administrator to upload it."}
+              No scan linked yet. {canEdit ? "Put the scan in Google Drive and add its link." : "Ask an administrator to add it."}
             </div>
           )}
-          {canEdit && <RenewForm action={uploadVersion.bind(null, doc.id)} accept={ACCEPT} hasFile={Boolean(current)} />}
+          {canEdit && <RenewForm action={uploadVersion.bind(null, doc.id)} hasFile={Boolean(current)} />}
         </div>
 
         <aside className="space-y-6">
@@ -119,8 +108,8 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
             </dl>
             {doc.expiresOn && (
               <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
-                Renewal reminders: {REMINDER_DAYS.filter(Boolean).join(", ")} days before expiry and on the day. These show on Today now; email reminders start
-                when company email is connected.
+                Renewal reminders: {REMINDER_DAYS.filter(Boolean).join(", ")} days before expiry and on the day. They show on Today and in the daily
+                reminder email.
               </p>
             )}
           </section>
@@ -130,20 +119,19 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
               Versions
             </h2>
             {versions.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">No files uploaded.</p>
+              <p className="mt-3 text-sm text-muted">No copies linked yet.</p>
             ) : (
               <ol className="mt-3 space-y-3">
                 {versions.map(({ v, by }) => (
                   <li key={v.id} className="text-sm">
                     <div className="flex items-start justify-between gap-2">
-                      <a href={`/api/files/${v.id}?download=1`} className="min-w-0 truncate font-medium hover:underline">
-                        {v.fileName}
+                      <a href={v.driveUrl} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate font-medium hover:underline">
+                        {v.expiresOn ? `Copy valid to ${formatDate(v.expiresOn)}` : `Copy added ${when(v.uploadedAt)}`}
                       </a>
                       {v.id === doc.currentVersionId && <span className="shrink-0 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Current</span>}
                     </div>
                     <p className="text-muted">
                       {when(v.uploadedAt)} · {by ?? "Unknown"}
-                      {v.expiresOn && ` · valid to ${formatDate(v.expiresOn)}`}
                     </p>
                   </li>
                 ))}

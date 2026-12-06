@@ -1,0 +1,21 @@
+{
+  "_about": "Edited from the Xanthos Group Hub (Websites > Edit website). Changes here rebuild the site automatically.",
+  "tagline": "Building Futures, Sowing Growth, Connecting Worlds",
+  "strapline": "Construction · Agro · ICT · Real Estate",
+  "contact": {
+    "address": "27 Lake View Road, Mabinton Estate, Ekeki, Yenagoa, Bayelsa State, Nigeria",
+    "addressShort": "27 Lake View Road, Mabinton Estate, Ekeki, Yenagoa",
+    "phones": [
+      "+234 803 737 6043"
+    ],
+    "whatsapp": "2348037376043",
+    "email": "info@acilles.org",
+    "mapQuery": "Lake View Road, Mabinton Estate, Ekeki, Yenagoa, Bayelsa State, Nigeria"
+  },
+  "banner": {
+    "show": false,
+    "text": "",
+    "link": ""
+  },
+  "news": []
+}

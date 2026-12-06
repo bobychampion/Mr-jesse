@@ -106,6 +106,8 @@ export const company = pgTable("company", {
   colour: text("colour").notNull().default("#334155"),
   /** Path under /public, e.g. /brand/farms.svg */
   logo: text("logo"),
+  /** The company's shared Google Drive folder, where its files live. */
+  driveFolderUrl: text("drive_folder_url"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -197,12 +199,8 @@ export const documentVersion = pgTable(
     documentId: text("document_id")
       .notNull()
       .references((): AnyPgColumn => document.id, { onDelete: "cascade" }),
-    /** Path relative to STORAGE_DIR. */
-    filePath: text("file_path").notNull(),
-    fileName: text("file_name").notNull(),
-    mimeType: text("mime_type").notNull(),
-    sizeBytes: integer("size_bytes").notNull(),
-    sha256: text("sha256").notNull(),
+    /** Google Drive link to the scan. The file itself lives in Drive. */
+    driveUrl: text("drive_url").notNull(),
     /** The dates printed on this copy, so old versions keep their own validity. */
     issuedOn: date("issued_on"),
     expiresOn: date("expires_on"),
@@ -237,6 +235,8 @@ export const enquiry = pgTable(
     sourceUrl: text("source_url"),
     status: enquiryStatusEnum("status").notNull().default("new"),
     assignedTo: text("assigned_to").references(() => user.id, { onDelete: "set null" }),
+    /** Set when the enquiry was turned into (or linked to) a client. */
+    clientId: text("client_id").references((): AnyPgColumn => client.id, { onDelete: "set null" }),
     ip: text("ip"),
     userAgent: text("user_agent"),
     createdAt: createdAt(),
@@ -363,9 +363,6 @@ export const staff = pgTable(
     nextOfKinName: text("next_of_kin_name"),
     nextOfKinPhone: text("next_of_kin_phone"),
     notes: text("notes"),
-    /** Photo path relative to STORAGE_DIR. */
-    photoPath: text("photo_path"),
-    photoMime: text("photo_mime"),
     status: staffStatusEnum("status").notNull().default("active"),
     exitedOn: date("exited_on"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
@@ -384,89 +381,14 @@ export const staffFile = pgTable(
       .notNull()
       .references(() => staff.id, { onDelete: "cascade" }),
     kind: text("kind").notNull(), // "cv" | "id" | "certificate" | "other"
-    filePath: text("file_path").notNull(),
-    fileName: text("file_name").notNull(),
-    mimeType: text("mime_type").notNull(),
-    sizeBytes: integer("size_bytes").notNull(),
-    sha256: text("sha256").notNull(),
+    /** What it is, e.g. "NYSC certificate". */
+    label: text("label").notNull(),
+    /** Google Drive link. Keep staff papers in a Drive folder only managers can open. */
+    driveUrl: text("drive_url").notNull(),
     uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
     uploadedAt: timestamp("uploaded_at").notNull().defaultNow(),
   },
   (t) => [index("staff_file_staff_idx").on(t.staffId)],
-);
-
-/* ------------------------------------------------------------------ */
-/* Internal messaging (week 6)                                         */
-/* ------------------------------------------------------------------ */
-
-export const channelKindEnum = pgEnum("channel_kind", ["group", "company", "direct"]);
-
-/**
- * "All Xanthos" (group), one channel per company, and direct messages between
- * two people. Who may see a group or company channel follows company
- * membership; direct channels list their two people in channel_member.
- */
-export const channel = pgTable("channel", {
-  id: id(),
-  /** "all", "company:<companyId>" or "dm:<userId>:<userId>" (ids sorted). */
-  key: text("key").notNull().unique(),
-  kind: channelKindEnum("kind").notNull(),
-  companyId: text("company_id").references(() => company.id, { onDelete: "cascade" }),
-  createdAt: createdAt(),
-});
-
-/** Direct-message members, and everyone's read position in every channel. */
-export const channelMember = pgTable(
-  "channel_member",
-  {
-    id: id(),
-    channelId: text("channel_id")
-      .notNull()
-      .references(() => channel.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    lastReadAt: timestamp("last_read_at"),
-  },
-  (t) => [uniqueIndex("channel_member_uq").on(t.channelId, t.userId), index("channel_member_user_idx").on(t.userId)],
-);
-
-export const message = pgTable(
-  "message",
-  {
-    id: id(),
-    channelId: text("channel_id")
-      .notNull()
-      .references(() => channel.id, { onDelete: "cascade" }),
-    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
-    body: text("body").notNull().default(""),
-    /** Everyone in the channel is asked to confirm they have read it. */
-    announcement: boolean("announcement").notNull().default(false),
-    pinned: boolean("pinned").notNull().default(false),
-    filePath: text("file_path"),
-    fileName: text("file_name"),
-    mimeType: text("mime_type"),
-    sizeBytes: integer("size_bytes"),
-    deletedAt: timestamp("deleted_at"),
-    createdAt: createdAt(),
-  },
-  (t) => [index("message_channel_idx").on(t.channelId, t.createdAt)],
-);
-
-/** "I have read this" on announcements. */
-export const messageAck = pgTable(
-  "message_ack",
-  {
-    id: id(),
-    messageId: text("message_id")
-      .notNull()
-      .references(() => message.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    at: timestamp("at").notNull().defaultNow(),
-  },
-  (t) => [uniqueIndex("message_ack_uq").on(t.messageId, t.userId)],
 );
 
 /* ------------------------------------------------------------------ */
@@ -530,10 +452,8 @@ export const obligation = pgTable(
     filedOn: date("filed_on"),
     filedBy: text("filed_by").references(() => user.id, { onDelete: "set null" }),
     notes: text("notes"),
-    proofPath: text("proof_path"),
-    proofName: text("proof_name"),
-    proofMime: text("proof_mime"),
-    proofSize: integer("proof_size"),
+    /** Google Drive link to the receipt. */
+    proofUrl: text("proof_url"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -577,11 +497,181 @@ export const site = pgTable(
     checkedAt: timestamp("checked_at"),
     /** Set while the website is not answering. */
     downSince: timestamp("down_since"),
-    downAlertedAt: timestamp("down_alerted_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [index("site_company_idx").on(t.companyId)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Tasks                                                               */
+/* ------------------------------------------------------------------ */
+
+export const taskStatusEnum = pgEnum("task_status", ["todo", "doing", "done"]);
+
+/** A piece of work for one person in one company, with an optional due date. */
+export const task = pgTable(
+  "task",
+  {
+    id: id(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => company.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    status: taskStatusEnum("status").notNull().default("todo"),
+    urgent: boolean("urgent").notNull().default(false),
+    assignedTo: text("assigned_to").references(() => user.id, { onDelete: "set null" }),
+    dueOn: date("due_on"),
+    /** Optional link to what the task is about, e.g. "/enquiries/<id>". */
+    linkHref: text("link_href"),
+    linkLabel: text("link_label"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    completedAt: timestamp("completed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("task_company_idx").on(t.companyId, t.status), index("task_assigned_idx").on(t.assignedTo, t.status)],
+);
+
+export const taskComment = pgTable(
+  "task_comment",
+  {
+    id: id(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => task.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    at: timestamp("at").notNull().defaultNow(),
+  },
+  (t) => [index("task_comment_task_idx").on(t.taskId)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Calendar                                                            */
+/* ------------------------------------------------------------------ */
+
+/** Meetings, site visits and other dates. Deadlines from other sections are added to the calendar automatically. */
+export const event = pgTable(
+  "event",
+  {
+    id: id(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => company.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    startsOn: date("starts_on").notNull(),
+    /** "HH:MM", Lagos time; null for all-day. */
+    startsAt: text("starts_at"),
+    /** Last day, for events over several days. */
+    endsOn: date("ends_on"),
+    location: text("location"),
+    notes: text("notes"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("event_company_idx").on(t.companyId, t.startsOn)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Leave requests                                                      */
+/* ------------------------------------------------------------------ */
+
+export const leaveStatusEnum = pgEnum("leave_status", ["pending", "approved", "declined", "cancelled"]);
+
+export const leaveRequest = pgTable(
+  "leave_request",
+  {
+    id: id(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => company.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // "annual" | "sick" | "casual" | "maternity" | "other"
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    reason: text("reason"),
+    status: leaveStatusEnum("status").notNull().default("pending"),
+    decidedBy: text("decided_by").references(() => user.id, { onDelete: "set null" }),
+    decidedAt: timestamp("decided_at"),
+    decisionNote: text("decision_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("leave_company_idx").on(t.companyId, t.startsOn), index("leave_user_idx").on(t.userId)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Clients and contracts                                               */
+/* ------------------------------------------------------------------ */
+
+export const client = pgTable(
+  "client",
+  {
+    id: id(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => company.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    sector: text("sector"),
+    address: text("address"),
+    phone: text("phone"),
+    email: text("email"),
+    website: text("website"),
+    notes: text("notes"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    archivedAt: timestamp("archived_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("client_company_idx").on(t.companyId)],
+);
+
+export const clientContact = pgTable(
+  "client_contact",
+  {
+    id: id(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    role: text("role"),
+    email: text("email"),
+    phone: text("phone"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("client_contact_client_idx").on(t.clientId)],
+);
+
+export const contractStatusEnum = pgEnum("contract_status", ["draft", "active", "completed", "cancelled"]);
+
+export const contract = pgTable(
+  "contract",
+  {
+    id: id(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => company.id, { onDelete: "cascade" }),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** Value in kobo. */
+    valueKobo: bigint("value_kobo", { mode: "number" }),
+    startsOn: date("starts_on"),
+    endsOn: date("ends_on"),
+    status: contractStatusEnum("status").notNull().default("active"),
+    /** Google Drive link to the signed contract. */
+    driveUrl: text("drive_url"),
+    notes: text("notes"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("contract_company_idx").on(t.companyId, t.endsOn), index("contract_client_idx").on(t.clientId)],
 );
 
 export type Role = (typeof roleEnum.enumValues)[number];
@@ -594,9 +684,15 @@ export type EnquiryRow = typeof enquiry.$inferSelect;
 export type MailSecurity = (typeof mailSecurityEnum.enumValues)[number];
 export type MailboxRow = typeof mailbox.$inferSelect;
 export type StaffRow = typeof staff.$inferSelect;
-export type ChannelRow = typeof channel.$inferSelect;
-export type MessageRow = typeof message.$inferSelect;
 export type Frequency = (typeof frequencyEnum.enumValues)[number];
 export type ObligationTemplateRow = typeof obligationTemplate.$inferSelect;
 export type ObligationRow = typeof obligation.$inferSelect;
 export type SiteRow = typeof site.$inferSelect;
+export type TaskStatus = (typeof taskStatusEnum.enumValues)[number];
+export type TaskRow = typeof task.$inferSelect;
+export type EventRow = typeof event.$inferSelect;
+export type LeaveStatus = (typeof leaveStatusEnum.enumValues)[number];
+export type LeaveRow = typeof leaveRequest.$inferSelect;
+export type ClientRow = typeof client.$inferSelect;
+export type ContractStatus = (typeof contractStatusEnum.enumValues)[number];
+export type ContractRow = typeof contract.$inferSelect;

@@ -1,8 +1,6 @@
 "use server";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
-import { notifyAssigned } from "@/lib/notify";
 import { db } from "@/db/client";
 import { activity, enquiry, enquiryEvent, enquiryStatusEnum, membership, type EnquiryStatus } from "@/db/schema";
 import { getViewer, roleIn } from "@/lib/viewer";
@@ -48,7 +46,6 @@ export async function assign(id: string, userId: string) {
     await tx.update(enquiry).set({ assignedTo: to }).where(eq(enquiry.id, id));
     await tx.insert(enquiryEvent).values({ enquiryId: id, userId: viewer.user.id, kind: "assign", meta: { to } });
   });
-  if (to) after(() => notifyAssigned(id, to, viewer.user.id));
   done(id);
 }
 

@@ -17,7 +17,7 @@ const routes = Object.fromEntries(contacts.map((c) => [c.key, { email: c.email, 
 const directory = contacts.filter((c, i) => contacts.findIndex((o) => o.email === c.email) === i);
 ---
 
-<BaseLayout title="Contact Us" description="Contact Xanthos Energy Limited, No. 27 Ididie Hotel Road, Ekeki, Yenagoa, Bayelsa State. Call +234 703 554 5186 or email info@xanthosenergy.org.">
+<BaseLayout title="Contact Us" description={`Contact Xanthos Energy Limited, ${company.addressShort}, Bayelsa State. Call ${company.phones[0].label} or email ${company.email}.`}>
   <PageHero
     eyebrow="Contact us"
     title="Let’s talk"

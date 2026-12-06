@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/viewer";
 import { manageableCompanies } from "@/lib/documents";
-import { ACCEPT } from "@/lib/storage";
 import { DocumentForm } from "../document-form";
 import { createDocument } from "../actions";
 
@@ -23,7 +22,6 @@ export default async function NewDocumentPage() {
         companies={companies.map((c) => ({ id: c.id, name: c.name }))}
         initial={{ companyId: viewer.current?.id ?? companies[0].id }}
         withFile
-        accept={ACCEPT}
         submitLabel="Save document"
         cancelHref="/documents"
       />

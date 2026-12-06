@@ -2,6 +2,7 @@
 import { useActionState, useRef } from "react";
 import Link from "next/link";
 import { categories } from "@/lib/document-meta";
+import { DRIVE_HINT } from "@/lib/drive";
 import type { FormState } from "./actions";
 
 type Values = Partial<Record<"companyId" | "category" | "title" | "issuer" | "number" | "issuedOn" | "expiresOn" | "notes", string>> & { shared?: boolean };
@@ -11,7 +12,6 @@ export function DocumentForm({
   companies,
   initial = {},
   withFile,
-  accept,
   submitLabel,
   cancelHref,
 }: {
@@ -20,7 +20,6 @@ export function DocumentForm({
   companies?: { id: string; name: string }[];
   initial?: Values;
   withFile?: boolean;
-  accept?: string;
   submitLabel: string;
   cancelHref: string;
 }) {
@@ -109,11 +108,11 @@ export function DocumentForm({
 
       {withFile && (
         <div>
-          <label htmlFor="file" className="label">
-            File <span className="font-normal text-muted">(optional now, you can add the scan later)</span>
+          <label htmlFor="driveUrl" className="label">
+            Google Drive link to the scan <span className="font-normal text-muted">(optional now, you can add it later)</span>
           </label>
-          <input id="file" name="file" type="file" accept={accept} className="field file:mr-3 file:rounded-md file:border-0 file:bg-canvas file:px-3 file:py-1 file:text-sm file:font-medium" />
-          <p className="mt-1 text-xs text-muted">PDF, photo, Word or Excel. Up to 20 MB.</p>
+          <input id="driveUrl" name="driveUrl" type="url" inputMode="url" defaultValue={state?.fields?.driveUrl} placeholder="https://drive.google.com/file/d/…" className="field" />
+          <p className="mt-1 text-xs text-muted">{DRIVE_HINT}</p>
         </div>
       )}
 

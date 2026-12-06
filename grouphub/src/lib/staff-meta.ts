@@ -9,7 +9,7 @@ export const fileKinds = [
 export const fileKindLabel = (k: string) => fileKinds.find((f) => f.id === k)?.label ?? "File";
 
 export const roleLabels: Record<string, { label: string; text: string }> = {
-  staff: { label: "Staff", text: "Their own mail, messages, shared documents and enquiries handed to them." },
+  staff: { label: "Staff", text: "Their own mail, tasks, shared documents and enquiries handed to them." },
   accountant: { label: "Accountant", text: "Also documents and the tax and compliance calendar." },
   admin: { label: "Company admin", text: "Everything in this company, including staff records and mailboxes." },
   owner: { label: "Owner", text: "Everything in every company." },

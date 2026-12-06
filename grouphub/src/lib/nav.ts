@@ -1,29 +1,65 @@
 import type { Role } from "@/db/schema";
 
+export type NavIconName =
+  | "today" | "tasks" | "calendar" | "mail" | "enquiries" | "files" | "documents" | "clients" | "staff" | "leave" | "compliance" | "websites" | "settings";
+
 export type NavItem = {
   href: string;
   label: string;
-  icon: "today" | "mail" | "enquiries" | "documents" | "staff" | "messages" | "compliance" | "clients" | "websites" | "settings";
+  icon: NavIconName;
   roles: Role[];
-  /** Planned build week, shown until the module exists. */
-  comingWeek?: number;
   blurb: string;
+  /** Not built yet: shows "Soon" (kept for future sections). */
+  comingWeek?: number;
 };
+
+/** The Hub as an office: each group is a "room" in the menu. */
+export type NavGroup = { room: string; items: NavItem[] };
 
 const everyone: Role[] = ["owner", "admin", "staff", "accountant"];
 const managers: Role[] = ["owner", "admin"];
 
-export const nav: NavItem[] = [
-  { href: "/", label: "Today", icon: "today", roles: everyone, blurb: "What needs your attention." },
-  { href: "/mail", label: "Mail", icon: "mail", roles: everyone, blurb: "Company email for all three companies, in one place." },
-  { href: "/enquiries", label: "Enquiries", icon: "enquiries", roles: everyone, blurb: "Every enquiry from the three websites, with who is handling it." },
-  { href: "/documents", label: "Documents", icon: "documents", roles: everyone, blurb: "Certificates and company papers, with renewal reminders and tender packs." },
-  { href: "/messages", label: "Messages", icon: "messages", roles: everyone, blurb: "Company channels, direct messages and announcements." },
-  { href: "/staff", label: "Staff", icon: "staff", roles: managers, blurb: "Staff records for each company." },
-  { href: "/compliance", label: "Tax & compliance", icon: "compliance", roles: ["owner", "admin", "accountant"], blurb: "VAT, PAYE, pension, CAC returns and other due dates." },
-  { href: "/websites", label: "Websites", icon: "websites", roles: managers, blurb: "Whether each site is up and secure, and when domains and hosting renew." },
-  { href: "/clients", label: "Clients", icon: "clients", roles: managers, comingWeek: 8, blurb: "Clients, contacts and contracts." },
-  { href: "/settings", label: "Settings", icon: "settings", roles: everyone, blurb: "Your account and security." },
+export const navGroups: NavGroup[] = [
+  {
+    room: "Front office",
+    items: [
+      { href: "/", label: "Today", icon: "today", roles: everyone, blurb: "What needs your attention." },
+      { href: "/tasks", label: "Tasks", icon: "tasks", roles: everyone, blurb: "Who is doing what, and by when." },
+      { href: "/calendar", label: "Calendar", icon: "calendar", roles: everyone, blurb: "Meetings and every deadline in one place." },
+    ],
+  },
+  {
+    room: "Mail room",
+    items: [
+      { href: "/mail", label: "Mail", icon: "mail", roles: everyone, blurb: "Company email for all three companies, in one place." },
+      { href: "/enquiries", label: "Enquiries", icon: "enquiries", roles: everyone, blurb: "Every enquiry from the websites, with who is handling it." },
+    ],
+  },
+  {
+    room: "Records",
+    items: [
+      { href: "/files", label: "Company files", icon: "files", roles: everyone, blurb: "Each company’s Google Drive folder." },
+      { href: "/documents", label: "Certificates", icon: "documents", roles: everyone, blurb: "Certificates and company papers, with renewal dates and tender packs." },
+      { href: "/clients", label: "Clients", icon: "clients", roles: managers, blurb: "Clients, their people and contracts." },
+    ],
+  },
+  {
+    room: "People",
+    items: [
+      { href: "/staff", label: "Staff", icon: "staff", roles: managers, blurb: "Staff records for each company." },
+      { href: "/leave", label: "Leave", icon: "leave", roles: everyone, blurb: "Ask for time off and see who is away." },
+    ],
+  },
+  {
+    room: "Admin",
+    items: [
+      { href: "/compliance", label: "Tax & compliance", icon: "compliance", roles: ["owner", "admin", "accountant"], blurb: "VAT, PAYE, pension, CAC returns and other due dates." },
+      { href: "/websites", label: "Websites", icon: "websites", roles: managers, blurb: "Edit the company websites and check they are up and paid for." },
+      { href: "/settings", label: "Settings", icon: "settings", roles: everyone, blurb: "Your account and security." },
+    ],
+  },
 ];
 
-export const navFor = (role: Role) => nav.filter((n) => n.roles.includes(role));
+export const nav: NavItem[] = navGroups.flatMap((g) => g.items);
+
+export const navGroupsFor = (role: Role) => navGroups.map((g) => ({ room: g.room, items: g.items.filter((n) => n.roles.includes(role)) })).filter((g) => g.items.length);

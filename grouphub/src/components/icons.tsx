@@ -1,14 +1,14 @@
 import {
-  LayoutDashboard, Mail, Inbox, FileText, Users, MessagesSquare, CalendarCheck, Handshake, Globe, Settings, type LucideProps,
+  LayoutDashboard, ListChecks, CalendarDays, Mail, Inbox, FolderOpen, FileBadge, Handshake, Users, Plane, CalendarCheck, Globe, Settings, type LucideProps,
 } from "lucide-react";
-import type { NavItem } from "@/lib/nav";
+import type { NavIconName } from "@/lib/nav";
 
 const map = {
-  today: LayoutDashboard, mail: Mail, enquiries: Inbox, documents: FileText, staff: Users,
-  messages: MessagesSquare, compliance: CalendarCheck, clients: Handshake, websites: Globe, settings: Settings,
-} satisfies Record<NavItem["icon"], unknown>;
+  today: LayoutDashboard, tasks: ListChecks, calendar: CalendarDays, mail: Mail, enquiries: Inbox, files: FolderOpen, documents: FileBadge,
+  clients: Handshake, staff: Users, leave: Plane, compliance: CalendarCheck, websites: Globe, settings: Settings,
+} satisfies Record<NavIconName, unknown>;
 
-export function NavIcon({ name, ...props }: { name: NavItem["icon"] } & LucideProps) {
+export function NavIcon({ name, ...props }: { name: NavIconName } & LucideProps) {
   const Icon = map[name];
   return <Icon aria-hidden="true" {...props} />;
 }

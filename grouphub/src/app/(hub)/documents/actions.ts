@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { activity, company, document, documentCategoryEnum, documentVersion } from "@/db/schema";
+import { activity, document, documentCategoryEnum, documentVersion } from "@/db/schema";
 import { getViewer, roleIn } from "@/lib/viewer";
 import { canArchiveDocs, canManageDocs } from "@/lib/documents";
-import { discardStored, saveUpload, UploadError, type StoredFile } from "@/lib/storage";
+import { driveField } from "@/lib/drive";
 
 export type FormState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -45,22 +45,7 @@ function readDetails(form: FormData) {
 }
 
 const echo = (form: FormData) => Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
-const fileFrom = (form: FormData) => {
-  const f = form.get("file");
-  return f instanceof File && f.size > 0 ? f : null;
-};
-
-async function store(file: File, companyId: string): Promise<StoredFile | string> {
-  const [c] = await db.select({ slug: company.slug }).from(company).where(eq(company.id, companyId));
-  try {
-    return await saveUpload(file, c?.slug ?? "misc");
-  } catch (e) {
-    if (e instanceof UploadError) return e.message;
-    throw e;
-  }
-}
-
-/** Add a document, with or without its file (a scan can follow later). */
+/** Add a document, with or without its Drive link (the scan can follow later). */
 export async function createDocument(_: FormState, form: FormData): Promise<FormState> {
   const viewer = await getViewer();
   const companyId = String(form.get("companyId") ?? "");
@@ -69,28 +54,21 @@ export async function createDocument(_: FormState, form: FormData): Promise<Form
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: echo(form) };
   const d = parsed.data;
 
-  const file = fileFrom(form);
-  const stored = file ? await store(file, companyId) : null;
-  if (typeof stored === "string") return { error: stored, fields: echo(form) };
+  const link = driveField(form, "driveUrl");
+  if (link.error) return { error: link.error, fields: echo(form) };
 
-  let id: string;
-  try {
-    id = await db.transaction(async (tx) => {
-      const [doc] = await tx.insert(document).values({ ...d, companyId, createdBy: viewer.user.id }).returning({ id: document.id });
-      if (stored) {
-        const [v] = await tx
-          .insert(documentVersion)
-          .values({ ...stored, documentId: doc.id, issuedOn: d.issuedOn, expiresOn: d.expiresOn, uploadedBy: viewer.user.id })
-          .returning({ id: documentVersion.id });
-        await tx.update(document).set({ currentVersionId: v.id }).where(eq(document.id, doc.id));
-      }
-      await tx.insert(activity).values({ userId: viewer.user.id, companyId, action: "document.create", target: d.title, meta: { documentId: doc.id } });
-      return doc.id;
-    });
-  } catch (e) {
-    if (stored) await discardStored(stored.filePath);
-    throw e;
-  }
+  const id = await db.transaction(async (tx) => {
+    const [doc] = await tx.insert(document).values({ ...d, companyId, createdBy: viewer.user.id }).returning({ id: document.id });
+    if (link.url) {
+      const [v] = await tx
+        .insert(documentVersion)
+        .values({ driveUrl: link.url, documentId: doc.id, issuedOn: d.issuedOn, expiresOn: d.expiresOn, uploadedBy: viewer.user.id })
+        .returning({ id: documentVersion.id });
+      await tx.update(document).set({ currentVersionId: v.id }).where(eq(document.id, doc.id));
+    }
+    await tx.insert(activity).values({ userId: viewer.user.id, companyId, action: "document.create", target: d.title, meta: { documentId: doc.id } });
+    return doc.id;
+  });
   revalidatePath("/documents");
   redirect(`/documents/${id}?added=1`);
 }
@@ -123,38 +101,32 @@ export async function updateDocument(id: string, _: FormState, form: FormData): 
   redirect(`/documents/${id}`);
 }
 
-/** Upload a renewed (or first) copy. Earlier files stay as older versions. */
+/** Link a renewed (or first) copy in Drive. Earlier links stay as older versions. */
 export async function uploadVersion(id: string, _: FormState, form: FormData): Promise<FormState> {
   const found = await editable(id);
   if (!found) return { error: "You can’t update this document." };
-  const file = fileFrom(form);
-  if (!file) return { error: "Choose the file to upload.", fields: echo(form) };
+  const link = driveField(form, "driveUrl");
+  if (link.error) return { error: link.error, fields: echo(form) };
+  if (!link.url) return { error: "Paste the Google Drive link to the new copy.", fields: echo(form) };
   const dates = z.object({ issuedOn: isoDate, expiresOn: isoDate }).safeParse({ issuedOn: String(form.get("issuedOn") ?? ""), expiresOn: String(form.get("expiresOn") ?? "") });
   if (!dates.success) return { error: dates.error.issues[0].message, fields: echo(form) };
   const { issuedOn, expiresOn } = dates.data;
   if (issuedOn && expiresOn && expiresOn < issuedOn) return { error: "The expiry date is before the issue date", fields: echo(form) };
 
-  const stored = await store(file, found.doc.companyId);
-  if (typeof stored === "string") return { error: stored, fields: echo(form) };
-  try {
-    await db.transaction(async (tx) => {
-      const [v] = await tx
-        .insert(documentVersion)
-        .values({ ...stored, documentId: id, issuedOn, expiresOn, uploadedBy: found.viewer.user.id })
-        .returning({ id: documentVersion.id });
-      await tx.update(document).set({ currentVersionId: v.id, issuedOn, expiresOn }).where(eq(document.id, id));
-      await tx.insert(activity).values({
-        userId: found.viewer.user.id,
-        companyId: found.doc.companyId,
-        action: found.doc.currentVersionId ? "document.renew" : "document.upload",
-        target: found.doc.title,
-        meta: { documentId: id, versionId: v.id },
-      });
+  await db.transaction(async (tx) => {
+    const [v] = await tx
+      .insert(documentVersion)
+      .values({ driveUrl: link.url!, documentId: id, issuedOn, expiresOn, uploadedBy: found.viewer.user.id })
+      .returning({ id: documentVersion.id });
+    await tx.update(document).set({ currentVersionId: v.id, issuedOn, expiresOn }).where(eq(document.id, id));
+    await tx.insert(activity).values({
+      userId: found.viewer.user.id,
+      companyId: found.doc.companyId,
+      action: found.doc.currentVersionId ? "document.renew" : "document.upload",
+      target: found.doc.title,
+      meta: { documentId: id, versionId: v.id },
     });
-  } catch (e) {
-    await discardStored(stored.filePath);
-    throw e;
-  }
+  });
   revalidatePath("/documents");
   redirect(`/documents/${id}?uploaded=1`);
 }

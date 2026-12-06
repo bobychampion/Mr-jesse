@@ -9,8 +9,10 @@ import { open } from "@/lib/secret-box";
  * Hub's database: the server stays the one place mail lives, and webmail keeps
  * working alongside the Hub.
  *
- * One connection per mailbox is kept open and reused for a few minutes, so
- * moving between messages doesn't log in every time.
+ * On a normal server, one connection per mailbox is kept open and reused for
+ * a few minutes, so moving between messages doesn't log in every time. On
+ * serverless hosting (Netlify) each request logs in and out: a frozen
+ * instance would otherwise hold a dead connection.
  */
 
 export type ConnSettings = Pick<MailboxRow, "host" | "imapPort" | "security" | "username"> & { password: string };
@@ -39,9 +41,20 @@ type Entry = { client: ImapFlow; ready: Promise<ImapFlow>; timer?: NodeJS.Timeou
 const g = globalThis as unknown as { __hubImap?: Map<string, Entry> };
 const pool = (g.__hubImap ??= new Map());
 const IDLE_MS = 5 * 60_000;
+const serverless = Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.HUB_SERVERLESS);
 
 /** Runs fn with a logged-in connection for this mailbox. */
 export async function withImap<T>(mb: MailboxRow, fn: (c: ImapFlow) => Promise<T>): Promise<T> {
+  if (serverless) {
+    const client = newClient(settingsOf(mb));
+    client.on("error", () => {});
+    await client.connect();
+    try {
+      return await fn(client);
+    } finally {
+      await client.logout().catch(() => client.close());
+    }
+  }
   // A changed password or server gives a new key, so stale connections are never reused.
   const key = `${mb.id}:${mb.updatedAt.getTime()}`;
   let entry = pool.get(key);

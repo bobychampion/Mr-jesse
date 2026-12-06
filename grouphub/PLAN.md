@@ -8,6 +8,19 @@ One private web app where Mr Jesse and his staff run **Xanthos Farms**, **Xantho
 
 ---
 
+## 0. Rework for cheap hosting (6 December 2026)
+
+The Hub was reshaped so it runs on free plans instead of a VPS. This section overrides the rest of the plan where they differ.
+
+- **Removed:** internal messaging (§3.6), live updates, notification emails, and file storage in the Hub. Files stay in the company's Google Drive; the Hub keeps Drive links and shows Drive's preview.
+- **Kept, one email a day:** a daily digest to owner, admins and accountant with documents to renew, tax dates, and domain, hosting and padlock renewals.
+- **Back in:** the website manager (§3.3), done cheaply. The Hub edits each site's `src/data/editable.json` (taglines, contact details, notice banner, news) by committing to GitHub; Netlify rebuilds the site.
+- **Added, the "digital office":** Tasks, a shared Calendar, Leave requests and approvals, Clients and contracts (§3.8, now built) and a Company files room showing each company's Drive folder.
+- **Later, if wanted:** equipment register, petty cash.
+- **Hosting:** Netlify free plan (serverless functions and a scheduled daily job) plus Neon free Postgres. §4 and §8 are updated below.
+
+---
+
 ## 1. Ground rules
 
 1. **Simple first.** Mr Jesse is new to digital tools, so every screen must make sense without training. Use plain words, big buttons and one main action per screen.
@@ -148,10 +161,9 @@ The recommendation is **TypeScript end to end**, so the Hub matches how the thre
 | Data access | Drizzle ORM + migrations | Typed queries, simple migrations |
 | Auth | Better Auth (email/password + TOTP 2FA) | Self-hosted, no per-user fees |
 | Email | ImapFlow (read) + Nodemailer (send) to cPanel mailboxes | Works with the email he already pays for |
-| Live messages | Server-Sent Events | Simpler than WebSockets; enough for this scale |
-| Background jobs | pg-boss (jobs in Postgres) | Reminders, digests, mail sync, site builds; no extra service |
-| Files | Server disk, nightly encrypted backup to S3-compatible storage (Cloudflare R2 or Backblaze B2) | Cheap; off-site copy |
-| Hosting | 1 VPS (2 vCPU, 4 GB RAM), Docker Compose, Caddy for HTTPS | Fits the ₦360k/year server budget |
+| Background jobs | One Netlify scheduled function each morning | Website checks and the daily digest; no extra service |
+| Files | The company's Google Drive; the Hub stores links | No storage bill; Drive handles sharing and backup |
+| Hosting | Netlify free plan (app) + Neon free plan (Postgres) | No server to pay for or maintain (changed 6 Dec 2026; was a VPS) |
 | Address | `hub.xanthosfarms.com` (or a group domain if he buys one) | No extra domain cost |
 
 **Alternative:** if you would rather build in PHP, **Laravel with the Filament admin panel** builds the record-heavy modules (documents, staff, clients and tax) faster. It is weaker for the live chat and the mail client.
@@ -224,7 +236,7 @@ The Acilles website runs alongside weeks 1–3, using the Energy site as the tem
 1. **Deposit** (invoice XG-HUB-2026-001) to start.
 2. **Domains:**
    - Done (2026-12-05): `xanthosfarms.com`, `xanthosenergy.org` and `acilles.org`, all on Namecheap cPanel hosting (server265.web-hosting.com).
-   - Still to approve: the VPS for the Hub (paid at cost).
+   - Hub hosting: Netlify and Neon free plans (no VPS needed since the 6 Dec 2026 rework).
 3. **Email accounts:** a list per company of who needs an address. Energy and Acilles move off Gmail onto domain email.
 4. **Certificates:** current scans for all three companies. Every certificate we have seen **expires 31 December 2026**, so renewals for 2027 should start now.
 5. **Acilles CAC status:** the July 2026 CAC report shows Acilles as **INACTIVE**, likely because annual returns are unfiled, and its RC numbers are inconsistent. Raise this with him privately; it needs a company secretary before Acilles bids for work.
@@ -238,8 +250,7 @@ The Acilles website runs alongside weeks 1–3, using the Energy site as the tem
 - Domains and ID protection
 - cPanel hosting for the three sites
 - SSL certificates
-- **VPS for the Hub**, about ₦360k
-- Backup storage, a few dollars a month, inside the server budget
+- **Hub hosting:** Netlify and Neon free plans, ₦0 (was a VPS at about ₦360k). Paid tiers only if usage outgrows them (Netlify Pro about $19/month, Neon Launch from about $5/month)
 - Transactional email for reminders and alerts, about ₦60k
 
 The exact figures are confirmed with him before each purchase.

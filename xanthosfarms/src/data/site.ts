@@ -20,26 +20,36 @@ import excavatorTruck from '../assets/images/excavator-truck.jpg';
 import roadConstruction from '../assets/images/road-construction.jpg';
 import excavatorSite from '../assets/images/excavator-site.jpg';
 
+import editable from './editable.json';
+
+/**
+ * Contact details, taglines, the notice banner and news come from
+ * editable.json, which the Group Hub edits (Websites > Edit website).
+ */
+export const site = editable;
+const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
+
 export const company = {
   name: 'Xanthos Farms Limited',
   shortName: 'Xanthos Farms',
-  tagline: 'Cultivating Prosperity for a Sustaining Tomorrow',
-  strapline: 'Sustainable Farming | Healthy Food | Brighter Tomorrow',
+  tagline: editable.tagline,
+  strapline: editable.strapline,
   rc: '1997515',
   incorporated: '10 November 2022',
-  address: 'Plot 527 Imiringi Industrial Layout, Yenagoa, Bayelsa State, Nigeria',
-  addressShort: 'Imiringi Industrial Layout, Yenagoa',
-  phone: '+234 703 554 5186',
-  phoneHref: 'tel:+2347035545186',
-  whatsapp: 'https://wa.me/2347035545186',
-  email: 'info@xanthosfarms.com',
+  address: editable.contact.address,
+  addressShort: editable.contact.addressShort,
+  phone: editable.contact.phones[0],
+  phoneHref: telHref(editable.contact.phones[0]),
+  phones: editable.contact.phones.map((p) => ({ label: p, href: telHref(p) })),
+  whatsapp: `https://wa.me/${editable.contact.whatsapp}`,
+  email: editable.contact.email,
   /** Staff email login (cPanel webmail on Namecheap). Use the bare login address, never a link containing a cpsess session token. */
   webmail: 'https://server265.web-hosting.com:2096/',
   operatingAreas: ['Nembe', 'Ogbia', 'Yenagoa'],
   /** States where the company operates (shown across the site). */
   states: ['Bayelsa State', 'Cross River State'],
   presence: 'Bayelsa and Cross River States',
-  mapQuery: 'Imiringi Industrial Layout, Yenagoa, Bayelsa State, Nigeria',
+  mapQuery: editable.contact.mapQuery,
 };
 
 /** Who handles which kind of enquiry (used by the contact form and contact page). */
@@ -83,6 +93,7 @@ export const nav = [
   { label: 'Partner With Us', href: '/partner/' },
   { label: 'Sustainability', href: '/sustainability/' },
   { label: 'Compliance', href: '/compliance/' },
+  ...(editable.news.length ? [{ label: 'News', href: '/news/' }] : []),
 ];
 
 export const values = [

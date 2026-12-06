@@ -21,6 +21,3 @@ export function Avatar({ name, src, size = 40 }: { name: string; src?: string | 
     </span>
   );
 }
-
-export const staffPhotoUrl = (s: { id: string; photoPath: string | null; updatedAt: Date }) =>
-  s.photoPath ? `/api/staff/${s.id}/photo?v=${s.updatedAt.getTime()}` : null;

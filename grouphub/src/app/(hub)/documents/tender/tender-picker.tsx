@@ -11,7 +11,7 @@ export function TenderPicker({ companyId, docs }: { companyId: string; docs: Doc
   const expiredPicked = docs.filter((d) => d.expired && picked.has(d.id)).length;
 
   if (usable.length === 0) {
-    return <p className="panel p-6 text-sm text-muted">This company has no uploaded documents yet. Add scans in Documents first.</p>;
+    return <p className="panel p-6 text-sm text-muted">This company has no documents with a Drive link yet. Add the links in Certificates first.</p>;
   }
 
   return (
@@ -46,7 +46,7 @@ export function TenderPicker({ companyId, docs }: { companyId: string; docs: Doc
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{d.title}</span>
                   <span className="block text-sm text-muted">
-                    {d.category} · {d.hasFile ? d.expiryLabel : "No file yet"}
+                    {d.category} · {d.hasFile ? d.expiryLabel : "No scan yet"}
                   </span>
                 </span>
                 {d.expired && <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-red-200">Expired</span>}
@@ -63,7 +63,7 @@ export function TenderPicker({ companyId, docs }: { companyId: string; docs: Doc
         </p>
       )}
       <button type="submit" disabled={picked.size === 0} className="btn-primary">
-        <Download className="h-4 w-4" aria-hidden="true" /> Download tender pack
+        <Download className="h-4 w-4" aria-hidden="true" /> Download cover index
       </button>
     </form>
   );

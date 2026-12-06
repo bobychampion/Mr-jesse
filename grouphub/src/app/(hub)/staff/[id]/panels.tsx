@@ -150,21 +150,20 @@ export function FileUploadForm({ action }: { action: (s: StaffFormState, f: Form
           ))}
         </select>
       </div>
-      <div className="min-w-56 flex-1">
-        <label htmlFor="file" className="label">
-          File
+      <div className="min-w-40 flex-1">
+        <label htmlFor="label" className="label">
+          Name <span className="font-normal text-muted">(optional)</span>
         </label>
-        <input
-          id="file"
-          name="file"
-          type="file"
-          required
-          accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.doc"
-          className="field file:mr-3 file:rounded-md file:border-0 file:bg-canvas file:px-3 file:py-1 file:text-sm file:font-medium"
-        />
+        <input id="label" name="label" defaultValue={state?.fields?.label} maxLength={120} placeholder="e.g. NYSC certificate" className="field" />
+      </div>
+      <div className="min-w-56 flex-[2]">
+        <label htmlFor="driveUrl" className="label">
+          Google Drive link
+        </label>
+        <input id="driveUrl" name="driveUrl" type="url" inputMode="url" required defaultValue={state?.fields?.driveUrl} placeholder="https://drive.google.com/file/d/…" className="field" />
       </div>
       <button type="submit" disabled={pending} className="btn-ghost">
-        {pending ? "Uploading…" : "Upload"}
+        {pending ? "Saving…" : "Add"}
       </button>
       {state?.error && (
         <p role="alert" className="w-full rounded-lg bg-red-50 p-3 text-sm text-red-700">

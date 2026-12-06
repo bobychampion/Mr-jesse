@@ -1,10 +1,7 @@
-import { eq, isNotNull } from "drizzle-orm";
+import { and, count, eq, gt, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { activity, company, enquiry } from "@/db/schema";
-import { allow } from "@/lib/rate-limit";
-import { notifyNewEnquiry } from "@/lib/notify";
-import { after } from "next/server";
 
 /**
  * Public endpoint the company websites' contact forms post to.
@@ -74,7 +71,13 @@ export async function POST(req: Request) {
   const headers = cors(origin);
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
-  if (!allow(`enquiry:${ip}`, 5, 10 * 60_000)) {
+  // At most 5 enquiries per connection per 10 minutes. Counted in the database,
+  // so it holds across the host's many short-lived server instances.
+  const [{ n: recent }] = await db
+    .select({ n: count() })
+    .from(enquiry)
+    .where(and(eq(enquiry.ip, ip), gt(enquiry.createdAt, new Date(Date.now() - 10 * 60_000))));
+  if (recent >= 5) {
     return json({ ok: false, error: "Too many messages from your connection. Please try again later or email us." }, 429, headers);
   }
 
@@ -115,8 +118,6 @@ export async function POST(req: Request) {
     })
     .returning({ id: enquiry.id });
   await db.insert(activity).values({ companyId: co.id, action: "enquiry.received", target: d.name, meta: { enquiryId: row.id } });
-  // Email the company's owner and admins after the visitor has their answer.
-  after(() => notifyNewEnquiry(row.id));
   return json({ ok: true }, 201, headers);
 }
 

@@ -6,10 +6,10 @@ const nextConfig: NextConfig = {
   // PGlite (local dev database) ships WASM files that must not be bundled.
   serverExternalPackages: ["@electric-sql/pglite"],
   experimental: {
-    // Document uploads go through Server Actions; files are capped at 20 MB in
-    // src/lib/storage.ts, plus a little room for the other form fields.
-    serverActions: { bodySizeLimit: "21mb" },
-    proxyClientMaxBodySize: "21mb",
+    // Only mail attachments are sent through the Hub (files live in Google
+    // Drive); they are capped at 4.5 MB in src/lib/http.ts, under the host's 6 MB limit.
+    serverActions: { bodySizeLimit: "5mb" },
+    proxyClientMaxBodySize: "5mb",
   },
   turbopack: {
     rules: {

@@ -194,20 +194,25 @@ export async function checkSite(row: SiteRow): Promise<SiteRow> {
   const downSince = web.ok ? null : (row.downSince ?? now);
   const [saved] = await db
     .update(site)
-    .set({ check, checkedAt: now, downSince, ...(web.ok && { downAlertedAt: null }) })
+    .set({ check, checkedAt: now, downSince })
     .where(eq(site.id, row.id))
     .returning();
   return saved;
 }
 
-/** Sites not checked in the last `maxAgeMin` minutes, checked a few at a time. */
-export async function checkStaleSites(maxAgeMin = 50, ids?: string[]) {
+/**
+ * Sites not checked in the last `maxAgeMin` minutes, checked a few at a time.
+ * `limit` caps how many are checked in this call (the daily job does one per
+ * call to stay inside the host's time limit); `remaining` says how many are left.
+ */
+export async function checkStaleSites(maxAgeMin = 50, ids?: string[], limit = Infinity) {
   await ensureSites();
   const rows = await db.select().from(site).where(ids ? inArray(site.id, ids) : undefined);
   const stale = rows.filter((r) => !r.checkedAt || Date.now() - r.checkedAt.getTime() > maxAgeMin * 60_000);
-  const out: { before: SiteRow; after: SiteRow }[] = [];
-  for (let i = 0; i < stale.length; i += 4) {
-    out.push(...(await Promise.all(stale.slice(i, i + 4).map(async (before) => ({ before, after: await checkSite(before) })))));
+  const now = stale.slice(0, limit);
+  const checked: { before: SiteRow; after: SiteRow }[] = [];
+  for (let i = 0; i < now.length; i += 4) {
+    checked.push(...(await Promise.all(now.slice(i, i + 4).map(async (before) => ({ before, after: await checkSite(before) })))));
   }
-  return out;
+  return { checked, remaining: stale.length - now.length };
 }

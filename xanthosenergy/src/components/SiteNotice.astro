@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site';
+
+// The notice banner across the top of every page, switched on from the Group Hub.
+const { show, text, link } = site.banner;
+const external = /^https?:/.test(link);
+---
+
+{
+  show && text && (
+    <div class="bg-ember text-white text-center text-sm font-medium">
+      <p class="container-x py-2.5">
+        {text}
+        {link && (
+          <a href={link} class="ml-2 font-semibold underline underline-offset-2 text-white" {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+            Read more
+          </a>
+        )}
+      </p>
+    </div>
+  )
+}

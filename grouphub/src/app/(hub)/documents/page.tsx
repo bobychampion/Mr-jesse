@@ -8,7 +8,7 @@ import type { DocumentCategory } from "@/db/schema";
 import { CompanyBadge } from "@/components/company-badge";
 import { ExpiryPill } from "./expiry-pill";
 
-export const metadata: Metadata = { title: "Documents" };
+export const metadata: Metadata = { title: "Certificates" };
 
 const filters: { id: string; label: string; match: (k: ExpiryKind) => boolean }[] = [
   { id: "expired", label: "Expired", match: (k) => k === "expired" },
@@ -48,8 +48,8 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Documents</h1>
-          <p className="mt-1 text-muted">Certificates and company papers{viewer.current ? ` for ${viewer.current.name}` : ""}.</p>
+          <h1 className="text-2xl font-bold">Certificates</h1>
+          <p className="mt-1 text-muted">Certificates, licences and registrations with expiry dates, scans kept in Google Drive{viewer.current ? ` for ${viewer.current.name}` : ""}.</p>
         </div>
         {canAdd && (
           <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
             {all.length === 0
               ? canAdd
                 ? "Start with the certificates that expire on 31 December: tax clearance, NSITF, ITF, PenCom and BPP."
-                : "Documents shared with staff will appear here."
+                : "Certificates shared with staff will appear here."
               : "Try a different search or filter."}
           </p>
           {all.length === 0 && canAdd && (
@@ -139,9 +139,9 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                 </div>
                 <span className="flex items-center gap-3">
                   {r.file ? (
-                    <Paperclip className="h-4 w-4 text-muted" aria-label="File attached" />
+                    <Paperclip className="h-4 w-4 text-muted" aria-label="Scan linked" />
                   ) : (
-                    <span className="text-xs font-medium text-amber-700">No file yet</span>
+                    <span className="text-xs font-medium text-amber-700">No scan yet</span>
                   )}
                   <ExpiryPill expiresOn={r.doc.expiresOn} today={today} />
                 </span>

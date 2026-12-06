@@ -17,7 +17,7 @@ const routes = Object.fromEntries(contacts.map((c) => [c.key, { email: c.email, 
 const directory = contacts.filter((c, i) => contacts.findIndex((o) => o.email === c.email) === i);
 ---
 
-<BaseLayout title="Contact Us" description="Contact Xanthos Farms Limited in Yenagoa, Bayelsa State, with presence in Cross River State. Call +234 703 554 5186 or email info@xanthosfarms.com.">
+<BaseLayout title="Contact Us" description={`Contact Xanthos Farms Limited in Yenagoa, Bayelsa State, with presence in Cross River State. Call ${company.phone} or email ${company.email}.`}>
   <PageHero
     eyebrow="Contact us"
     title="Let’s" accent="talk"

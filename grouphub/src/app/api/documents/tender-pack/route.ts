@@ -1,15 +1,19 @@
-import path from "node:path";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { zipSync } from "fflate";
 import { db } from "@/db/client";
 import { activity, company, document, documentVersion } from "@/db/schema";
 import { getViewer, roleIn } from "@/lib/viewer";
 import { canManageDocs } from "@/lib/documents";
 import { categoryLabel, formatDate, todayLagos } from "@/lib/document-meta";
-import { contentDisposition, readStored } from "@/lib/storage";
 import { coverIndex, safeName, type IndexRow } from "@/lib/tender-pack";
 
-/** Build a ZIP of the chosen documents plus a PDF cover index. */
+const contentDisposition = (name: string) =>
+  `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+
+/**
+ * The tender pack: a PDF cover index of the chosen documents, each title
+ * linking to its scan in Google Drive. The files stay in Drive; share the
+ * tender folder there when sending the pack.
+ */
 export async function POST(req: Request) {
   // Plain HTML form post: refuse anything not sent from this site.
   const origin = req.headers.get("origin");
@@ -30,39 +34,26 @@ export async function POST(req: Request) {
     .from(document)
     .innerJoin(documentVersion, eq(document.currentVersionId, documentVersion.id))
     .where(and(eq(document.companyId, companyId), isNull(document.archivedAt), inArray(document.id, ids)));
-  if (rows.length === 0) return new Response("None of those documents have files.", { status: 400 });
+  if (rows.length === 0) return new Response("None of those documents have a Drive link.", { status: 400 });
 
   // Keep the order the documents were ticked in, i.e. as listed on the page.
   rows.sort((a, b) => ids.indexOf(a.doc.id) - ids.indexOf(b.doc.id));
-  const files: Record<string, Uint8Array> = {};
-  const index: IndexRow[] = [];
-  for (const [i, r] of rows.entries()) {
-    const no = i + 1;
-    const name = `${String(no).padStart(2, "0")} - ${safeName(r.doc.title)}${path.extname(r.v.fileName)}`;
-    try {
-      files[name] = new Uint8Array(await readStored(r.v.filePath));
-    } catch {
-      return new Response(`The file for "${r.doc.title}" is missing from storage.`, { status: 410 });
-    }
-    index.push({
-      no,
-      title: r.doc.title,
-      category: categoryLabel(r.doc.category),
-      issuer: r.doc.issuer ?? "",
-      number: r.doc.number ?? "",
-      expires: r.doc.expiresOn ? formatDate(r.doc.expiresOn) : "No expiry",
-      file: name,
-    });
-  }
-  files["00 - Index.pdf"] = await coverIndex({
+  const index: IndexRow[] = rows.map((r, i) => ({
+    no: i + 1,
+    title: r.doc.title,
+    category: categoryLabel(r.doc.category),
+    issuer: r.doc.issuer ?? "",
+    number: r.doc.number ?? "",
+    expires: r.doc.expiresOn ? formatDate(r.doc.expiresOn) : "No expiry",
+    link: r.v.driveUrl,
+  }));
+  const pdf = await coverIndex({
     company: { name: co.name, rc: co.rc, address: co.address },
     tender,
     preparedBy: viewer.user.name,
     date: formatDate(todayLagos()),
     rows: index,
   });
-  // PDFs and photos are already compressed; storing them is faster and no bigger.
-  const zip = zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, [v, { level: 0 }]])));
 
   await db.insert(activity).values({
     userId: viewer.user.id,
@@ -71,10 +62,10 @@ export async function POST(req: Request) {
     target: tender,
     meta: { documentIds: rows.map((r) => r.doc.id) },
   });
-  return new Response(new Uint8Array(zip), {
+  return new Response(new Uint8Array(pdf), {
     headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": contentDisposition("attachment", `${safeName(co.shortName)} - ${safeName(tender, 60)}.zip`),
+      "Content-Type": "application/pdf",
+      "Content-Disposition": contentDisposition(`${safeName(co.shortName)} - ${safeName(tender, 60)} - index.pdf`),
       "Cache-Control": "private, no-store",
     },
   });

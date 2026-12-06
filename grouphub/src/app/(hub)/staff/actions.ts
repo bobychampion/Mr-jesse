@@ -4,11 +4,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { activity, company, membership, staff, staffFile, user } from "@/db/schema";
+import { activity, membership, staff, staffFile, user } from "@/db/schema";
 import { getViewer, roleIn } from "@/lib/viewer";
 import { canControlAccount, canManageStaff, createAccount, loadStaff, removeFromCompany, setPassword, temporaryPassword } from "@/lib/staff";
 import { fileKinds } from "@/lib/staff-meta";
-import { discardStored, saveUpload, UploadError, type StoredFile } from "@/lib/storage";
+import { driveField } from "@/lib/drive";
 
 export type StaffFormState = { error?: string; fields?: Record<string, string> } | undefined;
 export type AccessState = { error?: string; ok?: string; password?: string; email?: string } | undefined;
@@ -45,26 +45,6 @@ const details = z.object({
 });
 
 const echo = (form: FormData) => Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
-const fileFrom = (form: FormData, name: string) => {
-  const f = form.get(name);
-  return f instanceof File && f.size > 0 ? f : null;
-};
-
-async function store(file: File, companyId: string, imagesOnly = false): Promise<StoredFile | string> {
-  const [c] = await db.select({ slug: company.slug }).from(company).where(eq(company.id, companyId));
-  try {
-    const saved = await saveUpload(file, `${c?.slug ?? "misc"}-staff`);
-    if (imagesOnly && !saved.mimeType.startsWith("image/")) {
-      await discardStored(saved.filePath);
-      return "The photo must be a JPG, PNG or WebP picture.";
-    }
-    return saved;
-  } catch (e) {
-    if (e instanceof UploadError) return e.message;
-    throw e;
-  }
-}
-
 const log = (userId: string, companyId: string, action: string, target: string, staffId: string) =>
   db.insert(activity).values({ userId, companyId, action, target, meta: { staffId } });
 
@@ -80,60 +60,40 @@ export async function saveStaff(id: string | null, _: StaffFormState, form: Form
   const parsed = details.safeParse(Object.fromEntries(Object.keys(details.shape).map((k) => [k, s(k)])));
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: echo(form) };
 
-  const photo = fileFrom(form, "photo");
-  const stored = photo ? await store(photo, companyId, true) : null;
-  if (typeof stored === "string") return { error: stored, fields: echo(form) };
-  const photoFields = stored
-    ? { photoPath: stored.filePath, photoMime: stored.mimeType }
-    : form.get("removePhoto") === "on"
-      ? { photoPath: null, photoMime: null }
-      : {};
-
   let staffId: string;
-  try {
-    if (existing) {
-      await db.update(staff).set({ ...parsed.data, ...photoFields }).where(eq(staff.id, existing.s.id));
-      staffId = existing.s.id;
-    } else {
-      const [row] = await db
-        .insert(staff)
-        .values({ ...parsed.data, ...photoFields, companyId, createdBy: viewer.user.id })
-        .returning({ id: staff.id });
-      staffId = row.id;
-    }
-  } catch (e) {
-    if (stored) await discardStored(stored.filePath);
-    throw e;
+  if (existing) {
+    await db.update(staff).set(parsed.data).where(eq(staff.id, existing.s.id));
+    staffId = existing.s.id;
+  } else {
+    const [row] = await db
+      .insert(staff)
+      .values({ ...parsed.data, companyId, createdBy: viewer.user.id })
+      .returning({ id: staff.id });
+    staffId = row.id;
   }
-  // The old photo goes once it has been replaced or removed.
-  if (existing?.s.photoPath && "photoPath" in photoFields) await discardStored(existing.s.photoPath).catch(() => {});
   await log(viewer.user.id, companyId, existing ? "staff.update" : "staff.add", parsed.data.name, staffId);
   revalidatePath("/staff");
   redirect(`/staff/${staffId}${existing ? "" : "?added=1"}`);
 }
 
-/** Upload a CV, ID or certificate. */
+/** Link a CV, ID or certificate kept in Google Drive. */
 export async function uploadStaffFile(id: string, _: StaffFormState, form: FormData): Promise<StaffFormState> {
   const viewer = await getViewer();
   const found = await loadStaff(viewer, id);
-  if (!found) return { error: "You can’t add files to this record." };
+  if (!found) return { error: "You can’t add papers to this record." };
   const kind = String(form.get("kind") ?? "");
-  if (!fileKinds.some((k) => k.id === kind)) return { error: "Choose what kind of file this is." };
-  const file = fileFrom(form, "file");
-  if (!file) return { error: "Choose the file to upload.", fields: echo(form) };
-  const stored = await store(file, found.s.companyId);
-  if (typeof stored === "string") return { error: stored, fields: echo(form) };
-  try {
-    await db.insert(staffFile).values({ ...stored, staffId: id, kind, uploadedBy: viewer.user.id });
-  } catch (e) {
-    await discardStored(stored.filePath);
-    throw e;
-  }
+  if (!fileKinds.some((k) => k.id === kind)) return { error: "Choose what kind of paper this is.", fields: echo(form) };
+  const link = driveField(form, "driveUrl");
+  if (link.error) return { error: link.error, fields: echo(form) };
+  if (!link.url) return { error: "Paste the Google Drive link.", fields: echo(form) };
+  const label = String(form.get("label") ?? "").trim().slice(0, 120) || fileKinds.find((k) => k.id === kind)!.label;
+  await db.insert(staffFile).values({ staffId: id, kind, label, driveUrl: link.url, uploadedBy: viewer.user.id });
   await log(viewer.user.id, found.s.companyId, "staff.file_upload", found.s.name, id);
   revalidatePath(`/staff/${id}`);
   redirect(`/staff/${id}?uploaded=1#files`);
 }
 
+/** Remove the link from the record. The file itself stays in Drive. */
 export async function deleteStaffFile(fileId: string) {
   const viewer = await getViewer();
   const [f] = await db.select().from(staffFile).where(eq(staffFile.id, fileId));
@@ -141,7 +101,6 @@ export async function deleteStaffFile(fileId: string) {
   const found = await loadStaff(viewer, f.staffId);
   if (!found) return;
   await db.delete(staffFile).where(eq(staffFile.id, fileId));
-  await discardStored(f.filePath).catch(() => {});
   await log(viewer.user.id, found.s.companyId, "staff.file_delete", found.s.name, found.s.id);
   revalidatePath(`/staff/${found.s.id}`);
 }

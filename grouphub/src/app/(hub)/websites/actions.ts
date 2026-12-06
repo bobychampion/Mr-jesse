@@ -46,7 +46,7 @@ export async function saveSite(id: string | null, _: SiteFormState, form: FormDa
 
   // A changed domain starts its checks afresh.
   const fresh = !existing || existing.s.domain !== domain;
-  const reset = fresh ? { check: null, checkedAt: null, downSince: null, downAlertedAt: null } : {};
+  const reset = fresh ? { check: null, checkedAt: null, downSince: null } : {};
   const [saved] = existing
     ? await db.update(site).set({ ...values, ...reset }).where(eq(site.id, existing.s.id)).returning()
     : await db.insert(site).values({ ...values, companyId }).returning();

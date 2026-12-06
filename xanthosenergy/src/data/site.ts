@@ -29,25 +29,31 @@ import clarifiers from '../assets/images/stock/clarifier-tanks.jpg';
 import offshorePlatform from '../assets/images/stock/offshore-platform.jpg';
 import craneVessel from '../assets/images/stock/crane-vessel.jpg';
 
+import editable from './editable.json';
+
+/**
+ * Contact details, taglines, the notice banner and news come from
+ * editable.json, which the Group Hub edits (Websites > Edit website).
+ */
+export const site = editable;
+const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
+
 export const company = {
   name: 'Xanthos Energy Limited',
   shortName: 'Xanthos Energy',
-  tagline: 'Building Today for a Better Tomorrow',
-  strapline: 'Construction · Energy · Infrastructure',
+  tagline: editable.tagline,
+  strapline: editable.strapline,
   promise: ['Quality', 'Safety', 'Excellence'],
   rc: '1513580',
   incorporated: '26 July 2018',
-  address: 'No. 27 Ididie Hotel Road, Ekeki, Yenagoa, Bayelsa State, Nigeria',
-  addressShort: '27 Ididie Hotel Road, Ekeki, Yenagoa',
-  phones: [
-    { label: '+234 703 554 5186', href: 'tel:+2347035545186' },
-    { label: '+234 803 737 6043', href: 'tel:+2348037376043' },
-  ],
-  whatsapp: 'https://wa.me/2347035545186',
-  email: 'info@xanthosenergy.org',
+  address: editable.contact.address,
+  addressShort: editable.contact.addressShort,
+  phones: editable.contact.phones.map((p) => ({ label: p, href: telHref(p) })),
+  whatsapp: `https://wa.me/${editable.contact.whatsapp}`,
+  email: editable.contact.email,
   /** Staff email login (cPanel webmail on Namecheap). Use the bare login address, never a link containing a cpsess session token. */
   webmail: 'https://server265.web-hosting.com:2096/',
-  mapQuery: 'Ididie Hotel Road, Ekeki, Yenagoa, Bayelsa State, Nigeria',
+  mapQuery: editable.contact.mapQuery,
   sister: { name: 'Xanthos Farms Limited', url: 'https://www.xanthosfarms.com' },
 };
 
@@ -64,6 +70,7 @@ export const nav = [
   { label: 'Services', href: '/services/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'Quality & HSE', href: '/hse/' },
+  ...(editable.news.length ? [{ label: 'News', href: '/news/' }] : []),
 ];
 
 export const leadership = [

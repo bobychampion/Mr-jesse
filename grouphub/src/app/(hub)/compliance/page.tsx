@@ -45,7 +45,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/compl
         </div>
         <span className="flex items-center gap-3 text-sm">
           {r.o.amountKobo !== null && <span className="text-muted">{naira(r.o.amountKobo)}</span>}
-          {r.o.proofPath && <Paperclip className="h-4 w-4 text-muted" aria-label="Proof attached" />}
+          {r.o.proofUrl && <Paperclip className="h-4 w-4 text-muted" aria-label="Proof attached" />}
           <DuePill status={r.o.status} dueOn={r.o.dueOn} today={today} />
         </span>
       </Link>
@@ -57,7 +57,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/compl
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Tax &amp; compliance</h1>
-          <p className="mt-1 text-muted">Filing and payment dates{viewer.current ? ` for ${viewer.current.name}` : ""}. Mark each one filed and keep the receipt here.</p>
+          <p className="mt-1 text-muted">Filing and payment dates{viewer.current ? ` for ${viewer.current.name}` : ""}. Mark each one filed and link the receipt in Google Drive.</p>
         </div>
         <Link href="/compliance/templates" className="btn-ghost">
           <Settings2 className="h-4 w-4" aria-hidden="true" /> Dates and obligations

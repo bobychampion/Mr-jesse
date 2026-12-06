@@ -5,7 +5,23 @@ import { NavIcon } from "./icons";
 import { closeMobileNav } from "./mobile-nav";
 import type { NavItem } from "@/lib/nav";
 
-export function SidebarNav({ items }: { items: (Pick<NavItem, "href" | "label" | "icon" | "comingWeek"> & { badge?: number })[] }) {
+type Item = Pick<NavItem, "href" | "label" | "icon" | "comingWeek"> & { badge?: number };
+
+/** The menu, grouped into the office's "rooms". */
+export function SidebarNav({ groups }: { groups: { room: string; items: Item[] }[] }) {
+  return (
+    <div className="space-y-5">
+      {groups.map((g) => (
+        <div key={g.room}>
+          <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-[0.14em] text-white/35 uppercase">{g.room}</p>
+          <ItemList items={g.items} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ItemList({ items }: { items: Item[] }) {
   const path = usePathname();
   return (
     <ul className="space-y-0.5">
@@ -17,7 +33,7 @@ export function SidebarNav({ items }: { items: (Pick<NavItem, "href" | "label" |
               href={item.href}
               onClick={closeMobileNav}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"
               }`}
             >

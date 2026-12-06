@@ -50,6 +50,20 @@
       "when": 1796535453991,
       "tag": "0006_amused_dagger",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796544371660,
+      "tag": "0007_remove_messages_and_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796544429784,
+      "tag": "0008_drive_links_and_office_tools",
+      "breakpoints": true
     }
   ]
 }

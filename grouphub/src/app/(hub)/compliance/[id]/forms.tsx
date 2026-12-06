@@ -7,13 +7,11 @@ type Initial = { filedOn: string; amount: string; reference: string; notes: stri
 
 export function FileForm({
   action,
-  accept,
   initial,
   hasProof,
   edit,
 }: {
   action: (s: ComplianceFormState, f: FormData) => Promise<ComplianceFormState>;
-  accept: string;
   initial: Initial;
   hasProof: boolean;
   edit: boolean;
@@ -35,7 +33,7 @@ export function FileForm({
     <form key={state?.n ?? 0} action={formAction} className="panel space-y-4 p-5">
       <div>
         <h2 className="font-semibold">{edit ? "Change filing details" : "Mark as filed"}</h2>
-        <p className="mt-1 text-sm text-muted">Record when it was filed or paid. Attach the receipt or acknowledgement so it is easy to find at audit time.</p>
+        <p className="mt-1 text-sm text-muted">Record when it was filed or paid. Link the receipt or acknowledgement in Google Drive so it is easy to find at audit time.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -59,15 +57,9 @@ export function FileForm({
       </div>
       <div>
         <label htmlFor="f-proof" className="label">
-          {hasProof ? "Replace the receipt" : "Receipt or acknowledgement"} <span className="font-normal text-muted">PDF or photo, optional</span>
+          {hasProof ? "New Google Drive link to the receipt" : "Google Drive link to the receipt"} <span className="font-normal text-muted">optional</span>
         </label>
-        <input
-          id="f-proof"
-          name="proof"
-          type="file"
-          accept={accept}
-          className="field file:mr-3 file:rounded-md file:border-0 file:bg-canvas file:px-3 file:py-1 file:text-sm file:font-medium"
-        />
+        <input id="f-proof" name="proofUrl" type="url" inputMode="url" defaultValue={state?.fields?.proofUrl} placeholder="https://drive.google.com/file/d/…" className="field" />
       </div>
       <div>
         <label htmlFor="f-notes" className="label">

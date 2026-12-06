@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ExternalLink, Globe, Info, Pencil, Plus, Server } from "lucide-react";
+import { ExternalLink, Globe, Info, Pencil, PenLine, Plus, Server } from "lucide-react";
 import { getViewer } from "@/lib/viewer";
 import { listSites, siteCompanies, type SiteListRow } from "@/lib/sites";
 import { siteStatus, type Light } from "@/lib/site-meta";
+import { SITE_FOLDERS } from "@/lib/site-content";
 import { formatDate, todayLagos } from "@/lib/document-meta";
 import { timeAgo } from "@/lib/enquiry-meta";
 import { CompanyBadge } from "@/components/company-badge";
@@ -113,10 +114,15 @@ export default async function WebsitesPage({ searchParams }: PageProps<"/website
           )}
           {r.s.notes && <p className="mt-3 rounded-lg bg-canvas p-2.5 text-xs whitespace-pre-line">{r.s.notes}</p>}
 
+          {SITE_FOLDERS[r.company.slug] && (
+            <Link href={`/websites/edit/${r.company.slug}`} className="btn-primary mt-4">
+              <PenLine className="h-4 w-4" aria-hidden="true" /> Edit website
+            </Link>
+          )}
           <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted">
             <span>{r.s.checkedAt ? `Checked ${timeAgo(r.s.checkedAt)}` : "Not checked yet"}</span>
             <Link href={`/websites/${r.s.id}/edit`} className="inline-flex items-center gap-1 font-medium text-ink/70 hover:text-ink">
-              <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit details
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Domain and hosting details
             </Link>
           </div>
         </div>
@@ -129,7 +135,7 @@ export default async function WebsitesPage({ searchParams }: PageProps<"/website
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Websites &amp; domains</h1>
-          <p className="mt-1 text-muted">Is each site up, secure and paid for{viewer.current ? ` at ${viewer.current.name}` : ""}.</p>
+          <p className="mt-1 text-muted">Edit the company websites and see that each one is up, secure and paid for{viewer.current ? ` at ${viewer.current.name}` : ""}.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {rows.length > 0 && <CheckNowButton />}
@@ -148,8 +154,8 @@ export default async function WebsitesPage({ searchParams }: PageProps<"/website
       <div className="flex gap-3 rounded-2xl bg-canvas p-4 text-sm">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
         <p>
-          The Hub checks each site every hour between 7am and 7pm, and emails you if a site stops answering or a renewal is coming up. It only looks: renewals and
-          changes are made in the Namecheap account by Collab Tech.
+          <strong>Edit website</strong> changes news, the notice banner and contact details on the live site. The Hub also checks each site every morning, shows
+          problems on Today and lists coming renewals in the daily email. Domain and hosting renewals are paid in the Namecheap account.
         </p>
       </div>
 

@@ -34,7 +34,7 @@ export async function listDocuments(viewer: Viewer, companyIds?: string[]) {
     .select({
       doc: document,
       company: { id: company.id, name: company.name, shortName: company.shortName, slug: company.slug, logo: company.logo, colour: company.colour },
-      file: { id: documentVersion.id, fileName: documentVersion.fileName, mimeType: documentVersion.mimeType, sizeBytes: documentVersion.sizeBytes },
+      file: { id: documentVersion.id, driveUrl: documentVersion.driveUrl },
     })
     .from(document)
     .innerJoin(company, eq(document.companyId, company.id))

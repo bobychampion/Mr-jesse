@@ -1,16 +1,15 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db/client";
-import { enquiry } from "@/db/schema";
+import { enquiry, task } from "@/db/schema";
 import { getViewer } from "@/lib/viewer";
 import { visibleEnquiries } from "@/lib/enquiries";
-import { navFor } from "@/lib/nav";
+import { navGroupsFor } from "@/lib/nav";
+import { pendingForApproval } from "@/lib/leave";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { CompanySwitcher } from "@/components/company-switcher";
 import { SignOutButton } from "@/components/sign-out-button";
 import { MobileNavOpen, MobileNavClose, MobileScrim } from "@/components/mobile-nav";
 import { CompanyBadge } from "@/components/company-badge";
-import { LiveUpdates } from "@/components/live-updates";
-import { messageBadge } from "@/lib/messages";
 
 export default async function HubLayout({ children }: LayoutProps<"/">) {
   const viewer = await getViewer();
@@ -18,8 +17,18 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
     .select({ n: count() })
     .from(enquiry)
     .where(and(visibleEnquiries(viewer), eq(enquiry.status, "new")));
-  const badges: Record<string, number> = { "/enquiries": newEnquiries, "/messages": await messageBadge(viewer) };
-  const items = navFor(viewer.role).map(({ href, label, icon, comingWeek }) => ({ href, label, icon, comingWeek, badge: badges[href] }));
+  const [[{ n: myTasks }], leaveToDecide] = await Promise.all([
+    db
+      .select({ n: count() })
+      .from(task)
+      .where(and(inArray(task.companyId, viewer.scope.map((c) => c.id)), eq(task.assignedTo, viewer.user.id), ne(task.status, "done"))),
+    pendingForApproval(viewer),
+  ]);
+  const badges: Record<string, number> = { "/enquiries": newEnquiries, "/tasks": myTasks, "/leave": leaveToDecide.length };
+  const groups = navGroupsFor(viewer.role).map((g) => ({
+    room: g.room,
+    items: g.items.map(({ href, label, icon, comingWeek }) => ({ href, label, icon, comingWeek, badge: badges[href] })),
+  }));
   const options = [
     ...(viewer.memberships.length > 1 ? [{ id: "all", label: "All companies" }] : []),
     ...viewer.memberships.map((m) => ({ id: m.company.id, label: m.company.shortName })),
@@ -29,7 +38,6 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">
       <MobileScrim />
-      <LiveUpdates />
       <aside
         id="hub-sidebar"
         data-open="false"
@@ -37,13 +45,13 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
       >
         <div className="flex items-center justify-between px-3 pb-6">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase">Xanthos</p>
-            <p className="text-lg font-bold text-white">Group Hub</p>
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase">Xanthos Group</p>
+            <p className="text-lg font-bold text-white">Digital Office</p>
           </div>
           <MobileNavClose />
         </div>
         <nav aria-label="Main" className="flex-1 overflow-y-auto">
-          <SidebarNav items={items} />
+          <SidebarNav groups={groups} />
         </nav>
         <div className="mt-4 border-t border-white/10 px-3 pt-4">
           <div className="flex -space-x-1.5">

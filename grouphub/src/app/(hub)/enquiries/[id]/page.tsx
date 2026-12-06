@@ -3,15 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
-import { ArrowLeft, Mail, Phone, MessageCircle, ExternalLink, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MessageCircle, ExternalLink, CheckCircle2, Handshake, ListPlus } from "lucide-react";
 import { db } from "@/db/client";
-import { company, enquiry, enquiryEvent, user } from "@/db/schema";
+import { client, company, enquiry, enquiryEvent, user } from "@/db/schema";
 import { getViewer, roleIn } from "@/lib/viewer";
 import { assignableIn, canSeeEnquiry, seesAllEnquiries } from "@/lib/enquiries";
 import { statusOf, timeAgo, whatsappNumber } from "@/lib/enquiry-meta";
 import { CompanyBadge } from "@/components/company-badge";
 import { usableMailboxes } from "@/lib/mail/access";
 import { StatusPill } from "../status-pill";
+import { canManageClients, listClients } from "@/lib/clients";
+import { linkEnquiry } from "../../clients/actions";
+import { LinkClientForm } from "../../clients/forms";
 import { AssignSelect, NoteForm, StatusButtons } from "./controls";
 
 const load = cache(async (id: string) => {
@@ -31,6 +34,9 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
   const sent = (await searchParams).sent;
   const { viewer, e, company: co } = await load(id);
   const manager = seesAllEnquiries(roleIn(viewer, e.companyId));
+  const [linked] = e.clientId ? await db.select({ id: client.id, name: client.name }).from(client).where(eq(client.id, e.clientId)) : [];
+  const sameCompanyClients =
+    !linked && canManageClients(roleIn(viewer, e.companyId)) ? (await listClients(viewer)).filter((r) => r.c.companyId === e.companyId).map((r) => ({ id: r.c.id, name: r.c.name })) : [];
   const [events, people] = await Promise.all([
     db
       .select({ ev: enquiryEvent, by: user.name })
@@ -203,6 +209,29 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
               )}
             </div>
             <p className="mt-2 text-xs text-muted">The person you choose sees this enquiry in their own Enquiries list.</p>
+          </section>
+          <section className="panel p-5" aria-labelledby="next-h">
+            <h2 id="next-h" className="font-semibold">
+              Next steps
+            </h2>
+            <div className="mt-3 space-y-3">
+              <Link href={`/tasks/new?company=${e.companyId}&link=/enquiries/${e.id}&label=${encodeURIComponent(`Enquiry from ${e.name}`)}`} className="btn-ghost w-full">
+                <ListPlus className="h-4 w-4" aria-hidden="true" /> Make a task
+              </Link>
+              {canManageClients(roleIn(viewer, e.companyId)) &&
+                (linked ? (
+                  <Link href={`/clients/${linked.id}`} className="btn-ghost w-full">
+                    <Handshake className="h-4 w-4" aria-hidden="true" /> Client: {linked.name}
+                  </Link>
+                ) : (
+                  <>
+                    <Link href={`/clients/new?enquiry=${e.id}`} className="btn-primary w-full">
+                      <Handshake className="h-4 w-4" aria-hidden="true" /> Turn into client
+                    </Link>
+                    {sameCompanyClients.length > 0 && <LinkClientForm action={linkEnquiry.bind(null, e.id)} clients={sameCompanyClients} />}
+                  </>
+                ))}
+            </div>
           </section>
         </aside>
       </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
-import { AlertTriangle, ArrowRight, Cake, Circle, ExternalLink, Megaphone, PartyPopper } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowRight, Cake, Circle, ExternalLink, PartyPopper, Plus } from "lucide-react";
 import { db } from "@/db/client";
 import { activity, membership, user } from "@/db/schema";
 import { getViewer } from "@/lib/viewer";
@@ -18,13 +18,18 @@ import { usableMailboxes } from "@/lib/mail/access";
 import { unreadCount, within } from "@/lib/mail/imap";
 import { CompanyBadge } from "@/components/company-badge";
 import { NavIcon } from "@/components/icons";
-import { pendingAnnouncements, unreadCounts, visibleChannels } from "@/lib/messages";
 import { listStaff } from "@/lib/staff";
 import { daysToNext, shortDate, yearsBetween } from "@/lib/staff-meta";
-import { Avatar, staffPhotoUrl } from "@/components/avatar";
+import { Avatar } from "@/components/avatar";
 import { listSites, siteCompanies } from "@/lib/sites";
 import { siteStatus } from "@/lib/site-meta";
 import { LightPill } from "./websites/light-pill";
+import { myOpenTasks, unassignedCount } from "@/lib/tasks";
+import { dueLabel, daysBetween } from "@/lib/task-meta";
+import { calendarItems, kindStyle } from "@/lib/calendar";
+import { awayFrom, pendingForApproval } from "@/lib/leave";
+import { dateRange } from "@/lib/leave-meta";
+import { contractsEnding } from "@/lib/clients";
 
 export const metadata = { title: "Today" };
 
@@ -68,7 +73,6 @@ const actionLabel: Record<string, string> = {
   "staff.password_reset": "reset the Hub password of",
   "staff.exit": "marked as left:",
   "staff.reinstate": "marked as active again:",
-  "message.announce": "posted an announcement:",
   "compliance.filed": "marked as filed:",
   "compliance.not_applicable": "marked as not needed:",
   "compliance.reopened": "reopened",
@@ -80,16 +84,32 @@ const actionLabel: Record<string, string> = {
   "site.add": "added the website",
   "site.update": "changed the details of",
   "site.remove": "removed the website",
+  "site.content": "edited the website:",
+  "task.add": "added the task",
+  "task.update": "changed the task",
+  "task.done": "finished the task",
+  "task.delete": "deleted the task",
+  "event.add": "added to the calendar:",
+  "leave.request": "asked for leave,",
+  "leave.approve": "approved leave for",
+  "leave.decline": "declined leave for",
+  "client.add": "added the client",
+  "client.update": "updated the client",
+  "client.archive": "archived the client",
+  "contract.add": "added the contract",
+  "contract.update": "updated the contract",
+  "company.drive_folder": "changed the Drive folder:",
 };
 
 const attention = [
+  { icon: "tasks", title: "Tasks", href: "/tasks" },
   { icon: "documents", title: "Renewals due", href: "/documents" },
   { icon: "compliance", title: "Tax & compliance due", href: "/compliance" },
   { icon: "enquiries", title: "New website enquiries", href: "/enquiries" },
   { icon: "mail", title: "Unread email", href: "/mail" },
-  { icon: "messages", title: "Team messages", href: "/messages" },
   { icon: "websites", title: "Websites & domains", href: "/websites" },
   { icon: "clients", title: "Contracts ending soon", href: "/clients" },
+  { icon: "leave", title: "Leave", href: "/leave" },
 ] as const;
 
 export default async function TodayPage() {
@@ -139,10 +159,20 @@ export default async function TodayPage() {
   const unread = await Promise.all(boxes.map((b) => within(unreadCount(b), 2500, null)));
   const unreadTotal = unread.reduce<number>((n, u) => n + (u ?? 0), 0);
   const busiest = boxes.map((b, i) => ({ address: b.address, n: unread[i] ?? 0 })).filter((b) => b.n > 0);
-  // Team messages: unread chat and announcements still to confirm.
-  const channels = await visibleChannels(viewer);
-  const [unreadMsgs, toConfirm] = await Promise.all([unreadCounts(viewer, channels.map((c) => c.channel.id)), pendingAnnouncements(viewer, channels)]);
-  const unreadMsgTotal = Object.values(unreadMsgs).reduce((a, b) => a + b, 0);
+  // My tasks, this week's calendar, leave and contracts.
+  const weekEnd = new Date(Date.parse(today + "T00:00:00Z") + 6 * 86_400_000).toISOString().slice(0, 10);
+  const [mine, unassigned, week, leaveToDecide, awayNow, contracts] = await Promise.all([
+    myOpenTasks(viewer),
+    unassignedCount(viewer),
+    calendarItems(viewer, today, weekEnd),
+    pendingForApproval(viewer),
+    awayFrom(viewer, today, today),
+    contractsEnding(viewer),
+  ]);
+  const meetings = week.filter((i) => i.kind === "event" || i.kind === "leave");
+  const lateTasks = mine.filter((r) => r.t.dueOn && r.t.dueOn < today).length;
+  const endingSoon = contracts.filter((r) => r.k.endsOn && daysBetween(today, r.k.endsOn) <= 60);
+  const away = awayNow.filter((r) => r.l.status === "approved");
   // Birthdays and work anniversaries in the next 7 days (managers only: personal data).
   const thisWeek = manager
     ? (await listStaff(viewer))
@@ -190,11 +220,15 @@ export default async function TodayPage() {
           ? { text: `${siteIssues.length} need${siteIssues.length === 1 ? "s" : ""} attention`, tone: "text-amber-700" }
           : { text: sites.length ? `All ${sites.length} site${sites.length === 1 ? "" : "s"} up and secure.` : "No websites added yet.", tone: "text-muted" },
     }),
-    "/messages": toConfirm.length
-      ? { text: [`${toConfirm.length} announcement${toConfirm.length === 1 ? "" : "s"} to read`, unreadMsgTotal && `${unreadMsgTotal} unread message${unreadMsgTotal === 1 ? "" : "s"}`].filter(Boolean).join(" · "), tone: "text-amber-700" }
-      : unreadMsgTotal
-        ? { text: `${unreadMsgTotal} unread message${unreadMsgTotal === 1 ? "" : "s"}`, tone: "text-blue-700" }
-        : { text: "All caught up.", tone: "text-muted" },
+    "/tasks": mine.length
+      ? { text: [`${mine.length} for you`, lateTasks && `${lateTasks} late`, unassigned && `${unassigned} not given to anyone`].filter(Boolean).join(" · "), tone: lateTasks ? "text-red-700" : "text-blue-700" }
+      : { text: unassigned ? `${unassigned} task${unassigned === 1 ? "" : "s"} not given to anyone` : "Nothing waiting for you.", tone: unassigned ? "text-amber-700" : "text-muted" },
+    "/leave": leaveToDecide.length
+      ? { text: `${leaveToDecide.length} request${leaveToDecide.length === 1 ? "" : "s"} to decide`, tone: "text-amber-700" }
+      : { text: away.length ? `${away.length} away today` : "Everyone is in today.", tone: "text-muted" },
+    "/clients": endingSoon.length
+      ? { text: `${endingSoon.length} contract${endingSoon.length === 1 ? "" : "s"} end${endingSoon.length === 1 ? "s" : ""} within 60 days`, tone: "text-amber-700" }
+      : { text: contracts.length ? "No contracts ending soon." : "No contracts yet.", tone: "text-muted" },
     "/mail": !boxes.length
       ? { text: "No mailbox connected yet.", tone: "text-muted" }
       : unreadTotal
@@ -221,6 +255,85 @@ export default async function TodayPage() {
         <p className="mt-1 text-muted">
           {viewer.current ? `Viewing ${viewer.current.name}.` : `Viewing all ${viewer.scope.length} companies.`}
         </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="panel p-5 sm:p-6" aria-labelledby="mytasks-h">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="mytasks-h" className="font-semibold">
+              Your tasks
+            </h2>
+            <Link href="/tasks/new" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
+              <Plus className="h-4 w-4" aria-hidden="true" /> New
+            </Link>
+          </div>
+          {mine.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">Nothing waiting for you.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line">
+              {mine.slice(0, 6).map((r) => {
+                const due = dueLabel(r.t.dueOn, today);
+                return (
+                  <li key={r.t.id}>
+                    <Link href={`/tasks/${r.t.id}`} className="flex items-center gap-3 py-2.5 hover:opacity-80">
+                      {viewer.scope.length > 1 && <CompanyBadge company={r.company} size={22} />}
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.t.title}</span>
+                      {r.t.urgent && <AlertCircle className="h-4 w-4 shrink-0 text-red-600" aria-label="Urgent" />}
+                      {due && <span className={`shrink-0 text-xs font-medium ${due.tone}`}>{due.label}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+              {mine.length > 6 && (
+                <li className="pt-2.5 text-sm">
+                  <Link href="/tasks?view=mine" className="font-medium text-muted hover:text-ink">
+                    {mine.length - 6} more
+                  </Link>
+                </li>
+              )}
+            </ul>
+          )}
+        </section>
+
+        <section className="panel p-5 sm:p-6" aria-labelledby="week-cal-h">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="week-cal-h" className="font-semibold">
+              This week
+            </h2>
+            <Link href="/calendar" className="text-sm font-medium text-muted hover:text-ink">
+              Calendar
+            </Link>
+          </div>
+          {meetings.length === 0 && leaveToDecide.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">No meetings or leave in the next 7 days.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line">
+              {leaveToDecide.slice(0, 3).map((r) => (
+                <li key={r.l.id}>
+                  <Link href="/leave" className="flex items-center gap-3 py-2.5 text-sm hover:opacity-80">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="font-medium">{r.name}</span> asks for leave, {dateRange(r.l.startsOn, r.l.endsOn)}
+                    </span>
+                    <span className="shrink-0 text-xs font-medium text-amber-700">Decide</span>
+                  </Link>
+                </li>
+              ))}
+              {meetings.slice(0, 6).map((i) => (
+                <li key={i.key}>
+                  <Link href={i.href} className="flex items-center gap-3 py-2.5 text-sm hover:opacity-80">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${kindStyle[i.kind].dot}`} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{i.title}</span>
+                    <span className="shrink-0 text-xs text-muted">
+                      {i.date <= today ? "Today" : new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(i.date + "T00:00:00Z"))}
+                      {i.time && ` ${i.time}`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
       {manager &&
@@ -317,26 +430,6 @@ export default async function TodayPage() {
         </section>
       )}
 
-      {toConfirm.length > 0 && (
-        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6" aria-labelledby="announce-h">
-          <h2 id="announce-h" className="flex items-center gap-2 font-semibold text-amber-950">
-            <Megaphone className="h-4 w-4" aria-hidden="true" /> Announcement{toConfirm.length === 1 ? "" : "s"} for you to read
-          </h2>
-          <ul className="mt-3 divide-y divide-amber-200">
-            {toConfirm.slice(0, 4).map((a) => (
-              <li key={a.m.id}>
-                <Link href={`/messages/${a.m.channelId}#m-${a.m.id}`} className="block py-2.5 hover:opacity-80">
-                  <p className="text-xs font-medium text-amber-900/70">
-                    {a.author ?? "Someone"} in {a.channelLabel} · {timeAgo(a.m.createdAt)}
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-sm text-amber-950">{a.m.body || a.m.fileName}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {thisWeek.length > 0 && (
         <section className="panel p-5 sm:p-6" aria-labelledby="week-h">
           <h2 id="week-h" className="font-semibold">
@@ -346,7 +439,7 @@ export default async function TodayPage() {
             {thisWeek.map(({ r, kind, days, years }) => (
               <li key={`${r.s.id}-${kind}`}>
                 <Link href={`/staff/${r.s.id}`} className="flex items-center gap-3 py-2.5 hover:opacity-80">
-                  <Avatar name={r.s.name} src={staffPhotoUrl(r.s)} size={32} />
+                  <Avatar name={r.s.name} size={32} />
                   <span className="min-w-0 flex-1 text-sm">
                     <span className="font-medium">{r.s.name}</span>
                     <span className="text-muted">
@@ -377,7 +470,7 @@ export default async function TodayPage() {
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-canvas text-ink">
                     <NavIcon name={a.icon} className="h-5 w-5" />
                   </span>
-                  {item.comingWeek && <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-muted">From week {item.comingWeek}</span>}
+                  {item.comingWeek && <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-muted">Soon</span>}
                 </div>
                 <p className="mt-4 font-semibold">{a.title}</p>
                 {stats[a.href] ? (
@@ -470,8 +563,8 @@ export default async function TodayPage() {
                       {r.action !== "enquiry.received" && <span className="font-medium">{r.name ?? "Someone"} </span>}
                       {actionLabel[r.action] ?? r.action}
                       {r.target && (r.action.startsWith("document.") || r.action.startsWith("enquiry.") || r.action.startsWith("compliance.")) && <> “{r.target}”</>}
-                      {r.target && (r.action.startsWith("mail.") || r.action.startsWith("staff.") || r.action.startsWith("site.")) && <> {r.target}</>}
-                      {r.target && r.action.startsWith("message.") && <> “{r.target}”</>}
+                      {r.target && (r.action.startsWith("task.") || r.action.startsWith("client.") || r.action.startsWith("contract.") || r.action.startsWith("event.")) && <> “{r.target}”</>}
+                      {r.target && (r.action.startsWith("mail.") || r.action.startsWith("staff.") || r.action.startsWith("site.") || r.action.startsWith("leave.") || r.action.startsWith("company.")) && <> {r.target}</>}
                     </span>
                     <time className="shrink-0 text-xs text-muted" dateTime={r.at.toISOString()}>
                       {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: lagos }).format(r.at)}

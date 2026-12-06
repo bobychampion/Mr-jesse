@@ -18,7 +18,7 @@ project per folder**, all connected to this same repository:
 | Setting           | Astro sites (`xanthosfarms`, `xanthosenergy`, `acilles`) | `grouphub`            |
 | ----------------- | --------------------------------------------- | --------------------- |
 | Root directory    | the site's folder, e.g. `xanthosfarms`        | `grouphub`            |
-| Build command     | `npm run build`                               | `npm run build`       |
+| Build command     | `npm run build`                               | from `netlify.toml`   |
 | Output directory  | `dist`                                        | (framework default)   |
 | Domain            | from the table above                          | `hub.xanthosfarms.com` |
 
@@ -31,8 +31,14 @@ Then:
    *build watch paths* or *ignored build step* depending on the host), so a
    change to one site doesn't redeploy the others.
 
-The Group Hub needs a server and a database, so it can't be hosted as a plain
-static site. See `grouphub/README.md`.
+The Group Hub runs on Netlify's free plan (serverless functions, settings in
+`grouphub/netlify.toml`) with a free Neon Postgres database. See
+`grouphub/README.md` for its environment variables and first-time setup.
+
+The Hub's **Edit website** screens commit changes to each site's
+`src/data/editable.json` in this repository, so Netlify rebuilds that site by
+itself. Keep the build-only-on-folder-change setting on, or one site's edit
+will rebuild all of them.
 
 ## Working locally
 

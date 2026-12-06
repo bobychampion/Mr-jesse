@@ -15,7 +15,8 @@ export const knownDeadlines = [
 export const setupChecklist = [
   { title: "Pay the project deposit", detail: "Invoice XG-HUB-2026-001 (₦525,000)." },
   { title: "List who needs company email", detail: "For each company. Energy and Acilles move from Gmail to company email." },
-  { title: "Send current certificate scans", detail: "All three companies, for the Document vault." },
+  { title: "Put certificate scans in Google Drive", detail: "All three companies; then link each one in Certificates." },
+  { title: "Create a Google Drive folder per company", detail: "Share it with the staff who need it, and link it in Company files." },
   { title: "Share the accountant’s contact", detail: "To confirm the tax and compliance calendar." },
   { title: "Choose an admin for each company", detail: "One person per company to manage staff and documents." },
 ];

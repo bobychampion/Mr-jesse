@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { company, site } from '../data/site';
+
+
+// News items are added in the Group Hub (Websites > Edit website > News), newest first.
+const items = [...site.news].sort((a, b) => b.date.localeCompare(a.date));
+const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
+---
+
+<BaseLayout title="News" description={`Latest news and updates from ${company.name}.`}>
+  <PageHero eyebrow="News" title="News and updates" lead={`What is happening at ${company.shortName}.`}  crumbs={[{ label: 'News' }]} />
+  <section class="container-x py-16 sm:py-20">
+    {
+      items.length === 0 ? (
+        <p class="text-center text-lg text-muted">No news yet. Please check back soon.</p>
+      ) : (
+        <div class="mx-auto max-w-3xl space-y-12">
+          {items.map((n) => (
+            <article id={n.id} class="scroll-mt-28">
+              <time datetime={n.date} class="text-sm font-semibold text-ember-dark">{when(n.date)}</time>
+              <h2 class="mt-2 text-2xl font-bold">{n.title}</h2>
+              {n.image && <img src={n.image} alt={n.imageAlt || ''} loading="lazy" class="mt-5 w-full rounded-xl object-cover" />}
+              {n.body.split(/\n{2,}/).map((para) => (
+                <p class="mt-4 leading-relaxed text-muted">{para}</p>
+              ))}
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>
