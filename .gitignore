@@ -33,3 +33,6 @@ Thumbs.db
 desktop.ini
 .vercel
 npm-debug.log*
+
+# Cloudflare Wrangler local files
+.wrangler/
