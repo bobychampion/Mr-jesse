@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company, compliance } from '../data/site';
+
+import heroImg from '../assets/images/palm-plantation.jpg';
+
+const summary = [
+  { title: 'Taxation', text: 'Tax Clearance Certificate issued covering assessment years 2023 to 2025, with no tax outstanding.' },
+  { title: 'Pension', text: 'Compliant with the Pension Reform Act 2014, with group life insurance in place.' },
+  { title: 'Employees’ compensation', text: 'Compliant with the Employees’ Compensation Act 2010; contributions paid for 2025 and 2026.' },
+  { title: 'Industrial training', text: 'ITF contribution complied with for 2025.' },
+  { title: 'Public procurement', text: 'Registered on the BPP national database of contractors, consultants and service providers, rated compliant on tax, pension, NSITF and ITF.' },
+];
+---
+
+<BaseLayout title="Governance & Compliance" description="Xanthos Farms Limited (RC 1997515) holds current CAC, tax, PenCom, NSITF, ITF and BPP registrations and clearances.">
+  <PageHero
+    eyebrow="Governance & compliance"
+    title="Transparent, compliant and" accent="ready to work with you"
+    lead="Integrity is one of our core values. We maintain all statutory registrations and clearances required to do business with public and private clients in Nigeria."
+    image={heroImg}
+    imageAlt="Oil palm plantation"
+    crumbs={[{ label: 'Compliance' }]}
+  />
+
+  <section class="py-20 lg:py-28">
+    <div class="container-x">
+      <SectionHeading eyebrow="Statutory standing" title="Registrations and clearances" lead={`${company.name} · RC ${company.rc}`} />
+
+      <div class="reveal card mt-10 overflow-x-auto">
+        <table class="w-full min-w-[36rem] text-left text-sm">
+          <thead class="bg-forest text-white">
+            <tr>
+              <th scope="col" class="px-6 py-4 font-semibold">Document</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Issuing body</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-forest/10">
+            {
+              compliance.map((c) => (
+                <tr>
+                  <th scope="row" class="px-6 py-4 font-semibold text-forest">{c.doc}</th>
+                  <td class="px-6 py-4 text-muted">{c.body}</td>
+                  <td class="px-6 py-4">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-sage px-3 py-1 text-xs font-medium text-leaf">
+                      <span class="h-1.5 w-1.5 rounded-full bg-leaf-light" />
+                      {c.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          summary.map((s) => (
+            <div class="reveal card p-6">
+              <h3 class="text-lg font-semibold">{s.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+            </div>
+          ))
+        }
+        <div class="reveal flex flex-col justify-between rounded-2xl bg-forest p-6 text-white">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Need copies?</h3>
+            <p class="mt-2 text-sm leading-relaxed text-white/75">
+              Certified copies of our certificates are available to procurement officers and partners on request.
+            </p>
+          </div>
+          <a href="/contact/?enquiry=finance" class="btn-primary mt-6 self-start">Request documents</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Procurement-ready" text="Planning a public or private project? Our registrations and clearances are current through 2026." primary={{ label: 'Contact us', href: '/contact/?enquiry=finance' }} secondary={{ label: 'Construction services', href: '/services/civil-construction/' }} />
+</BaseLayout>

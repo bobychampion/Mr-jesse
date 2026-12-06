@@ -1,0 +1,64 @@
+---
+import logo from '../assets/brand/xanthos-logo-reverse.svg';
+import { company, services, contacts } from '../data/site';
+
+const year = new Date().getFullYear();
+const emails = contacts.filter((c, i) => contacts.findIndex((o) => o.email === c.email) === i);
+const heading = 'font-sans text-sm font-semibold text-white after:mt-3 after:block after:h-0.5 after:w-8 after:bg-gold';
+---
+
+<footer class="bg-night text-white/70">
+  <div class="border-t border-white/10">
+    <div class="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <img src={logo.src} alt={company.name} width="260" height="70" class="h-16 w-auto" loading="lazy" />
+        <p class="mt-6 max-w-sm text-sm leading-relaxed">
+          An integrated agribusiness and infrastructure enterprise turning the land, water and people of Bayelsa and Cross River States into lasting, sustainable prosperity.
+        </p>
+        <p class="mt-4 text-xs text-white/45">RC {company.rc} · Registered with the Corporate Affairs Commission</p>
+      </div>
+
+      <div class="lg:col-span-2">
+        <h2 class={heading}>Quick Links</h2>
+        <ul class="mt-5 space-y-2.5 text-sm">
+          <li><a href="/about/" class="hover:text-gold-light">About Us</a></li>
+          <li><a href="/products/" class="hover:text-gold-light">Products</a></li>
+          <li><a href="/partner/" class="hover:text-gold-light">Partner With Us</a></li>
+          <li><a href="/sustainability/" class="hover:text-gold-light">Sustainability</a></li>
+          <li><a href="/compliance/" class="hover:text-gold-light">Compliance</a></li>
+          <li><a href="/contact/" class="hover:text-gold-light">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3">
+        <h2 class={heading}>Our Services</h2>
+        <ul class="mt-5 space-y-2.5 text-sm">
+          {services.map((s) => <li><a href={`/services/${s.slug}/`} class="hover:text-gold-light">{s.title}</a></li>)}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3">
+        <h2 class={heading}>Get in Touch</h2>
+        <address class="mt-5 space-y-3 text-sm not-italic">
+          <p>{company.address}</p>
+          <p><a href={company.phoneHref} class="hover:text-gold-light">{company.phone}</a></p>
+          <ul class="space-y-1.5">
+            {emails.map((c) => <li><a href={`mailto:${c.email}`} class="break-all hover:text-gold-light">{c.email}</a></li>)}
+          </ul>
+        </address>
+        <p class="mt-4 text-xs text-white/45">Operating in {company.presence}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-x flex flex-col gap-2 py-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {year} {company.name}. All rights reserved.
+        <span aria-hidden="true" class="mx-2">·</span>
+        <a href={company.webmail} target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-4 hover:text-white">Staff Webmail</a>
+      </p>
+      <p class="text-gold-light/80">“{company.tagline}”</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,59 @@
+---
+import logo from '../assets/brand/xanthos-energy-logo-reverse.svg';
+import { company, services } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="grid-bg relative bg-charcoal-900 text-white/70">
+  <div class="flex h-1.5 w-full"><span class="w-1/3 bg-ember"></span><span class="flex-1 bg-steel"></span></div>
+  <div class="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <img src={logo.src} alt={company.name} width="280" height="70" class="h-16 w-auto" loading="lazy" />
+      <p class="mt-6 max-w-sm text-sm leading-relaxed">
+        An integrated energy services company supporting operators across the upstream, midstream and downstream petroleum value chain, from the Niger Delta.
+      </p>
+      <p class="mt-4 text-xs text-white/45">RC {company.rc} · Registered with the Corporate Affairs Commission</p>
+      <p class="mt-2 text-xs text-white/45">
+        A sister company of <a href={company.sister.url} class="underline decoration-white/30 underline-offset-4 hover:text-white">{company.sister.name}</a>
+      </p>
+    </div>
+
+    <div class="lg:col-span-3">
+      <h2 class="font-sans text-sm font-semibold tracking-widest text-ember-light uppercase">Services</h2>
+      <ul class="mt-5 space-y-2.5 text-sm">
+        {services.map((s) => <li><a href={`/services/${s.slug}/`} class="hover:text-white">{s.title}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="lg:col-span-2">
+      <h2 class="font-sans text-sm font-semibold tracking-widest text-ember-light uppercase">Company</h2>
+      <ul class="mt-5 space-y-2.5 text-sm">
+        <li><a href="/about/" class="hover:text-white">About Us</a></li>
+        <li><a href="/projects/" class="hover:text-white">Projects</a></li>
+        <li><a href="/hse/" class="hover:text-white">Quality &amp; HSE</a></li>
+        <li><a href="/contact/" class="hover:text-white">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="lg:col-span-3">
+      <h2 class="font-sans text-sm font-semibold tracking-widest text-ember-light uppercase">Get in touch</h2>
+      <address class="mt-5 space-y-3 text-sm not-italic">
+        <p>{company.address}</p>
+        <ul class="space-y-1">
+          {company.phones.map((p) => <li><a href={p.href} class="hover:text-white">{p.label}</a></li>)}
+        </ul>
+        <p><a href={`mailto:${company.email}`} class="break-all hover:text-white">{company.email}</a></p>
+      </address>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-x flex flex-col gap-2 py-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {company.name}. All rights reserved.</p>
+      <p class="font-display text-sm font-semibold tracking-[0.2em] text-white/60 uppercase">
+        {company.promise.join('  ·  ')}
+      </p>
+    </div>
+  </div>
+</footer>

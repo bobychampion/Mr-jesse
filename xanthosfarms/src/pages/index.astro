@@ -1,0 +1,335 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services, strengths } from '../data/site';
+
+import slidePalm from '../assets/images/hero-palm-road.jpg';
+import slideRubber from '../assets/images/rubber-plantation.jpg';
+import slideMaize from '../assets/images/maize-field.jpg';
+import slideBuild from '../assets/images/excavator-truck.jpg';
+import aboutImg from '../assets/images/rubber-tapping.jpg';
+import foundationsImg from '../assets/images/palm-plantation.jpg';
+import aerial from '../assets/images/aerial-farmland.jpg';
+import partnerImg from '../assets/images/farmer-field.jpg';
+
+const slides = [
+  {
+    image: slidePalm,
+    alt: 'A red earth road running between rows of oil palm trees under a bright sky',
+    title: 'Cultivating prosperity',
+    accent: 'for a sustaining tomorrow',
+    text: 'Oil palm farming and milling at the heart of an integrated agribusiness rooted in Bayelsa and Cross River States.',
+    cta: { label: 'Explore Our Services', href: '/services/' },
+  },
+  {
+    image: slideRubber,
+    alt: 'A track running between long rows of rubber trees',
+    title: 'Major estates in',
+    accent: 'rubber and cocoa',
+    text: 'Estate crops developed with improved planting material and careful management, for processors, manufacturers and exporters.',
+    cta: { label: 'Read More', href: '/services/rubber/' },
+  },
+  {
+    image: slideMaize,
+    alt: 'A large field of green maize under a blue sky',
+    title: 'Maize at scale for',
+    accent: 'feed and food',
+    text: 'Large-scale maize production to supply feed millers, poultry farms, food processors and grain markets reliably.',
+    cta: { label: 'Read More', href: '/services/maize/' },
+  },
+  {
+    image: slideBuild,
+    alt: 'An excavator loading soil into a dump truck on a construction site',
+    title: 'Infrastructure',
+    accent: 'that works',
+    text: 'Roads, drainage, earthworks, buildings and agro-industrial facilities for our own estates and for public and private clients.',
+    cta: { label: 'Read More', href: '/services/civil-construction/' },
+  },
+];
+
+const stats = [
+  { value: '2022', label: 'Year incorporated', icon: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01' },
+  { value: '2', label: 'States of operation', icon: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z' },
+  { value: '4', label: 'Estate crops', icon: 'M12 21V11m0 0c-1-4-4-6-8-6 1 4 4 6 8 6Zm0 0c1-4 4-6 8-6-1 4-4 6-8 6Zm0-1c0-4 2-7 5-9-3 0-5 1-5 3-1-2-3-3-5-3 3 2 5 5 5 9Z' },
+  { value: '6', label: 'Service lines', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+];
+
+const icons: Record<string, string> = {
+  'oil-palm': 'M12 21V11m0 0c-1-4-4-6-8-6 1 4 4 6 8 6Zm0 0c1-4 4-6 8-6-1 4-4 6-8 6Zm0-1c0-4 2-7 5-9-3 0-5 1-5 3-1-2-3-3-5-3 3 2 5 5 5 9Z',
+  rubber: 'M8 21V3m8 18V3M8 9c2 0 3 1 3 3v2m0 0a2 2 0 1 0 4 0',
+  cocoa: 'M12 3c4 2 6 6 6 9s-2 7-6 9c-4-2-6-6-6-9s2-7 6-9Zm0 0v18M8 8c2 1 6 1 8 0M7 13c3 1 7 1 10 0',
+  maize: 'M12 21V9m0 0c-2-1-3-3-3-5 2 0 3 2 3 5Zm0 0c2-1 3-3 3-5-2 0-3 2-3 5Zm0 4c-3 0-5-2-6-4 3 0 5 2 6 4Zm0 0c3 0 5-2 6-4-3 0-5 2-6 4Z',
+  'agricultural-services': 'M12 20v-6m0 0c-3 0-6-2-6-6 3 0 6 2 6 6Zm0 0c0-4 3-6 6-6 0 4-3 6-6 6ZM4 20h16',
+  'civil-construction': 'M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5',
+};
+
+const audiences = [
+  { title: 'Buyers & processors', text: 'Crude palm oil, kernels, natural rubber, cocoa beans and maize.', href: '/products/' },
+  { title: 'Farmers & outgrowers', text: 'Seedlings, inputs, training, toll milling and guaranteed off-take.', href: '/partner/#farmers' },
+  { title: 'Investors & partners', text: 'A compliant, growing agribusiness in two of Nigeria’s best crop regions.', href: '/partner/#investors' },
+  { title: 'Project owners', text: 'Roads, drainage, buildings and agro-industrial facilities.', href: '/services/civil-construction/' },
+];
+---
+
+<BaseLayout>
+  <!-- Hero slideshow -->
+  <section id="hero" class="on-dark relative isolate h-[86svh] max-h-[900px] min-h-[560px] overflow-hidden bg-night" aria-roledescription="carousel" aria-label="Highlights">
+    {
+      slides.map((s, i) => (
+        <div
+          class:list={['hero-slide absolute inset-0 transition-opacity duration-1000', i === 0 ? 'opacity-100' : 'pointer-events-none opacity-0']}
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${slides.length}`}
+          aria-hidden={i === 0 ? 'false' : 'true'}
+        >
+          <Image
+            src={s.image}
+            alt={s.alt}
+            widths={[640, 1024, 1600, 2400]}
+            sizes="100vw"
+            quality={65}
+            class="absolute inset-0 -z-10 h-full w-full object-cover"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+          />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-night/95 via-night/55 to-night/15 lg:bg-gradient-to-r lg:from-night/85 lg:via-night/45 lg:to-transparent" />
+          <div class="container-x flex h-full items-end pb-24 lg:items-center lg:pb-0">
+            <div class="max-w-2xl">
+              {i === 0 ? (
+                <h1 class="text-4xl leading-[1.08] text-white sm:text-6xl lg:text-7xl">
+                  {s.title} <span class="accent">{s.accent}</span>
+                </h1>
+              ) : (
+                <h2 class="text-4xl leading-[1.08] text-white sm:text-6xl lg:text-7xl">
+                  {s.title} <span class="accent">{s.accent}</span>
+                </h2>
+              )}
+              <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">{s.text}</p>
+              <a href={s.cta.href} class="btn-gold mt-8" tabindex={i === 0 ? undefined : '-1'}>{s.cta.label}</a>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+    <div class="container-x absolute inset-x-0 bottom-8 flex items-center gap-3">
+      {
+        slides.map((_, i) => (
+          <button
+            type="button"
+            class:list={['hero-dot h-3 rounded-full border border-white/70 transition-all', i === 0 ? 'w-10 bg-gold-light' : 'w-3 bg-transparent']}
+            aria-label={`Show slide ${i + 1}`}
+            aria-current={i === 0 ? 'true' : 'false'}
+            data-index={i}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Key figures -->
+  <section id="at-a-glance" class="on-dark bg-night py-20 lg:py-28">
+    <div class="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal">
+        <h2 class="text-4xl leading-tight text-white sm:text-5xl">
+          We turn land, water and people into <span class="accent">lasting prosperity.</span>
+        </h2>
+        <p class="mt-6 text-lg leading-relaxed text-white/75">
+          Xanthos Farms Limited is a Nigerian-owned agribusiness headquartered in Yenagoa, Bayelsa State, with presence in Cross River State.
+        </p>
+        <p class="mt-4 leading-relaxed text-white/75">
+          We combine modern technology with traditional farming knowledge, led by agricultural experts, agronomists and business professionals.
+        </p>
+      </div>
+      <ul class="grid grid-cols-2 gap-x-8 gap-y-12">
+        {
+          stats.map((s) => (
+            <li class="reveal">
+              <svg viewBox="0 0 24 24" class="h-14 w-14 text-gold-light" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+              <p class="mt-4 font-display text-5xl font-semibold text-gold-light">{s.value}</p>
+              <p class="mt-1 text-white/80">{s.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Who we are -->
+  <section id="who-we-are" class="on-dark bg-forest-900 py-20 lg:py-28">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="reveal lg:col-span-7">
+        <Image src={aboutImg} alt="A rubber tapper at work among tapped rubber trees" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 58vw, 100vw" class="feature-img aspect-[16/11] w-full object-cover object-[70%_50%]" />
+      </div>
+      <div class="reveal lg:col-span-5">
+        <p class="eyebrow text-gold-light">Who we are</p>
+        <h2 class="mt-3 text-4xl leading-tight text-white sm:text-5xl">Cultivating <span class="accent">golden vitality</span></h2>
+        <p class="mt-6 leading-relaxed text-white/75">
+          “Xanthos” comes from the Greek for golden vitality. It reflects what we set out to cultivate: abundance for the communities, partners and stakeholders we work with.
+        </p>
+        <p class="mt-4 leading-relaxed text-white/75">
+          Our core business is oil palm farming and milling, complemented by major rubber, cocoa and maize estates, agricultural services, and the civil construction on which productive agriculture depends.
+        </p>
+        <a href="/about/" class="btn-outline mt-8">More About Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products & services -->
+  <section id="services" class="bg-cream py-20 lg:py-28">
+    <div class="container-x grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div class="reveal lg:col-span-5">
+        <SectionHeading title="Our Products" accent="& Services" lead="Oil palm is the anchor of the business. Our rubber, cocoa and maize estates diversify it, and our services widen the support we offer farmers, buyers and project owners." />
+        <a href="/services/" class="btn-dark mt-8">View All Services</a>
+      </div>
+      <ul class="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:col-span-7">
+        {
+          services.map((s) => (
+            <li class="reveal">
+              <a href={`/services/${s.slug}/`} class="group flex items-center gap-5 rounded-xl p-3 transition-colors hover:bg-white">
+                <span class="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-gold/70 text-forest transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-night">
+                  <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[s.slug]} /></svg>
+                </span>
+                <span>
+                  <span class="block font-display text-lg font-semibold text-forest">{s.title}</span>
+                  <span class="mt-0.5 block text-sm text-muted">{s.badge ?? 'Learn more'} <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Firm foundations -->
+  <section id="foundations" class="bg-white py-20 lg:py-28">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal">
+        <SectionHeading title="Firm foundations for" accent="lasting partnerships" />
+        <p class="mt-6 leading-relaxed text-muted">
+          From nursery to mill and from farm to market, we keep quality in our own hands — and we keep our statutory house in order.
+        </p>
+        <ul class="tick-list mt-6 grid gap-x-6 sm:grid-cols-2">
+          {strengths.map((s) => <li><strong>{s.name}</strong></li>)}
+        </ul>
+        <a href="/about/" class="btn-dark mt-4">Discover More</a>
+      </div>
+      <div class="reveal">
+        <Image src={foundationsImg} alt="Rows of mature oil palm trees in a plantation" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" class="feature-img aspect-[5/4] w-full object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Sustainability banner -->
+  <section id="sustainability" class="bg-white pb-20 lg:pb-28">
+    <div class="container-x">
+      <div class="on-dark relative isolate flex min-h-[460px] items-end overflow-hidden rounded-2xl">
+        <Image src={aerial} alt="Aerial view of green farmland" widths={[640, 1200, 2000]} sizes="(min-width: 1280px) 1216px, 100vw" quality={65} class="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/70 to-transparent"></div>
+        <div class="grid w-full gap-6 p-8 sm:p-12 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <h2 class="text-4xl leading-tight text-white sm:text-5xl">Farming for a <span class="accent">food-secure future</span></h2>
+          <div>
+            <p class="leading-relaxed text-white/85">
+              Precision farming, recycled mill by-products, cover crops and integrated pest management — sustainability sits at the centre of how we operate across our estates.
+            </p>
+            <a href="/sustainability/" class="btn-outline mt-6">Our Commitment</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work with us -->
+  <section id="work-with-us" class="bg-cream py-20 lg:py-28">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal order-2 lg:order-1">
+        <Image src={partnerImg} alt="A farmer tending crops in a green field" widths={[640, 1000]} sizes="(min-width: 1024px) 50vw, 100vw" class="feature-img aspect-[4/3] w-full object-cover" />
+      </div>
+      <div class="reveal order-1 lg:order-2">
+        <SectionHeading title="Grow with" accent="Xanthos Farms" lead="We invite farmers, buyers, investors and project owners to build a sustainable and prosperous future with us." />
+        <ul class="mt-8 divide-y divide-forest/10 border-y border-forest/10">
+          {
+            audiences.map((a) => (
+              <li>
+                <a href={a.href} class="group flex items-center justify-between gap-4 py-4">
+                  <span>
+                    <span class="block font-display font-semibold text-forest">{a.title}</span>
+                    <span class="block text-sm text-muted">{a.text}</span>
+                  </span>
+                  <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-forest/20 text-forest transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-night" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compliance strip -->
+  <section class="border-t border-forest/10 bg-white">
+    <div class="container-x flex flex-col gap-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p class="font-display font-semibold text-forest">Registered &amp; compliant</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-muted">
+        <li>CAC · RC 1997515</li>
+        <li>BPP registered</li>
+        <li>Tax clearance</li>
+        <li>PenCom</li>
+        <li>NSITF</li>
+        <li>ITF</li>
+      </ul>
+      <a href="/compliance/" class="font-semibold text-palm hover:text-palm-dark">View details →</a>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  const hero = document.getElementById('hero');
+  if (hero) {
+    const slides = [...hero.querySelectorAll<HTMLElement>('.hero-slide')];
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>('.hero-dot')];
+    let current = 0;
+    let timer: number | undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const show = (n: number) => {
+      current = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === current;
+        s.classList.toggle('opacity-100', on);
+        s.classList.toggle('opacity-0', !on);
+        s.classList.toggle('pointer-events-none', !on);
+        s.setAttribute('aria-hidden', String(!on));
+        s.querySelectorAll('a').forEach((a) => (on ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+        if (on) s.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
+      });
+      dots.forEach((d, i) => {
+        const on = i === current;
+        d.classList.toggle('w-10', on);
+        d.classList.toggle('bg-gold-light', on);
+        d.classList.toggle('w-3', !on);
+        d.classList.toggle('bg-transparent', !on);
+        d.setAttribute('aria-current', String(on));
+      });
+    };
+    const start = () => {
+      if (reduce) return;
+      stop();
+      timer = window.setInterval(() => show(current + 1), 7000);
+    };
+    const stop = () => window.clearInterval(timer);
+
+    dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.index)); start(); }));
+    hero.addEventListener('mouseenter', stop);
+    hero.addEventListener('mouseleave', start);
+    hero.addEventListener('focusin', stop);
+    hero.addEventListener('focusout', start);
+    // Warm up the next slide's image shortly after load
+    window.setTimeout(() => slides.forEach((s) => s.querySelectorAll('img').forEach((img) => (img.loading = 'eager'))), 2500);
+    start();
+  }
+</script>

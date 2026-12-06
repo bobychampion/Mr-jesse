@@ -1,0 +1,120 @@
+---
+import logo from '../assets/brand/xanthos-logo-compact.svg';
+import { nav, company } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header class="sticky top-0 z-50 bg-white shadow-[0_1px_0_rgb(20_63_42/0.08)]">
+  <!-- Utility bar -->
+  <div class="hidden bg-night text-xs text-white/75 md:block">
+    <div class="container-x flex h-10 items-center justify-between">
+      <p>{company.addressShort}, Bayelsa State · Presence in Cross River State</p>
+      <ul class="flex h-full items-stretch">
+        <li class="flex">
+          <a href="/contact/" class="flex items-center gap-2 px-4 hover:text-gold-light">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            Contact Us
+          </a>
+        </li>
+        <li class="flex">
+          <a href={company.phoneHref} class="flex items-center gap-2 px-4 hover:text-gold-light">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+            {company.phone}
+          </a>
+        </li>
+        <li class="flex">
+          <a href={company.webmail} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-white/10 px-4 text-white hover:bg-gold hover:text-night">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            Staff Webmail
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main bar -->
+  <div class="container-x flex h-16 items-center justify-between gap-6 lg:h-20">
+    <a href="/" class="shrink-0" aria-label={`${company.name} home`}>
+      <img src={logo.src} alt={company.name} width="210" height="46" class="h-10 w-auto lg:h-12" />
+    </a>
+
+    <nav aria-label="Main" class="hidden h-full lg:block">
+      <ul class="flex h-full items-stretch gap-1">
+        {
+          nav.map((item) => (
+            <li class="flex">
+              <a
+                href={item.href}
+                class:list={[
+                  'relative flex items-center px-3 text-sm font-medium transition-colors xl:px-4',
+                  'after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-gold after:transition-transform after:duration-300 xl:after:inset-x-4',
+                  isActive(item.href) ? 'text-forest after:scale-x-100' : 'text-ink/75 after:scale-x-0 hover:text-forest hover:after:scale-x-100',
+                ]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/contact/" class="btn-primary hidden sm:inline-flex">Contact Us</a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-forest hover:bg-sage lg:hidden"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="Open menu"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="menu-open" d="M4 7h16M4 12h16M4 17h16"></path>
+          <path class="menu-close hidden" d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-menu" aria-label="Mobile" class="hidden border-t border-forest/10 bg-white lg:hidden">
+    <ul class="container-x flex flex-col py-3">
+      {
+        [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: '/contact/' }].map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                'block border-l-[3px] px-3 py-3 text-base font-medium',
+                (item.href === '/' ? path === '/' : isActive(item.href)) ? 'border-gold bg-sage/60 text-forest' : 'border-transparent text-ink hover:bg-sage/50',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="mt-2 border-t border-forest/10 pt-2">
+        <a href={company.webmail} target="_blank" rel="noopener noreferrer" class="block px-3 py-3 text-sm font-medium text-muted hover:bg-sage/50">
+          Staff Webmail ↗
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    btn.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
+    menu?.classList.toggle('hidden', open);
+    btn.querySelector('.menu-open')?.classList.toggle('hidden', !open);
+    btn.querySelector('.menu-close')?.classList.toggle('hidden', open);
+  });
+</script>

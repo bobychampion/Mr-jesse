@@ -1,0 +1,16 @@
+---
+import { company } from '../data/site';
+const href = `${company.whatsapp}?text=${encodeURIComponent('Hello Xanthos Farms, I would like to make an enquiry.')}`;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener"
+  class="fixed right-4 bottom-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-white/70 transition-transform hover:scale-105 sm:right-6 sm:bottom-6"
+  aria-label="Chat with Xanthos Farms on WhatsApp"
+>
+  <svg viewBox="0 0 32 32" class="h-7 w-7" fill="currentColor" aria-hidden="true">
+    <path d="M16.04 3C9.4 3 4 8.36 4 14.96c0 2.1.56 4.16 1.62 5.97L4 29l8.28-1.6a12.1 12.1 0 0 0 3.76.6C22.68 28 28 22.64 28 16.04 28 9.4 22.68 3 16.04 3Zm0 22.86c-1.2 0-2.38-.2-3.5-.6l-.25-.09-4.92.95.98-4.77-.16-.26a9.86 9.86 0 0 1-1.52-5.13c0-5.46 4.44-9.9 9.9-9.9a9.9 9.9 0 0 1 9.86 9.98c0 5.4-4.44 9.82-10.39 9.82Zm5.43-7.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07a8.1 8.1 0 0 1-2.38-1.47 8.9 8.9 0 0 1-1.65-2.05c-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.57-.48-.5-.67-.5h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.48.71.31 1.27.5 1.7.63.72.23 1.37.2 1.88.12.57-.08 1.76-.72 2-1.42.25-.7.25-1.3.18-1.42-.08-.13-.27-.2-.57-.35Z" />
+  </svg>
+</a>

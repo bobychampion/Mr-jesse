@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+import heroImg from '../assets/images/palm-fruit-ground.jpg';
+import cpo from '../assets/images/palm-fruit-cluster.jpg';
+import kernel from '../assets/images/palm-plantation.jpg';
+import rubber from '../assets/images/rubber-latex-cup.jpg';
+import cocoa from '../assets/images/cocoa-beans-hands.jpg';
+import maize from '../assets/images/maize-dried-cobs.jpg';
+import seedlings from '../assets/images/nursery.jpg';
+
+const products = [
+  {
+    name: 'Crude Palm Oil (CPO)',
+    image: cpo,
+    alt: 'Ripe red oil palm fruit',
+    text: 'Produced through sterilisation, threshing, digestion, pressing and clarification, with free fatty acid (FFA), moisture and impurity monitoring to meet buyer specifications.',
+    for: 'Edible-oil refiners, soap and oleochemical manufacturers, traders, retail markets',
+    enquiry: 'produce',
+  },
+  {
+    name: 'Palm Kernels & By-products',
+    image: kernel,
+    alt: 'Oil palm plantation',
+    text: 'Palm kernels recovered by separation and cracking, plus by-products such as kernel cake and shell.',
+    for: 'Kernel crushers, feed millers, traders',
+    enquiry: 'produce',
+  },
+  {
+    name: 'Natural Rubber',
+    image: rubber,
+    alt: 'Latex collecting in a cup on a tapped rubber tree',
+    text: 'Field latex and clean cup lump from our rubber estates, tapped by trained tappers and handled to protect quality.',
+    for: 'Rubber processors, crumb-rubber factories, tyre and footwear manufacturers',
+    enquiry: 'produce',
+  },
+  {
+    name: 'Cocoa Beans',
+    image: cocoa,
+    alt: 'Hands holding dried cocoa beans',
+    text: 'Well-fermented, properly dried beans in clean, traceable lots — quality managed from the pod to the bag.',
+    for: 'Cocoa processors, licensed buying agents, exporters',
+    enquiry: 'produce',
+  },
+  {
+    name: 'Maize Grain',
+    image: maize,
+    alt: 'Dried maize cobs after harvest',
+    text: 'Shelled maize dried to a safe moisture level and stored clean to prevent mould and aflatoxin.',
+    for: 'Feed millers, poultry farms, food and beverage processors, grain traders',
+    enquiry: 'produce',
+  },
+  {
+    name: 'Seedlings & Agro-inputs',
+    image: seedlings,
+    alt: 'Young seedlings in a nursery',
+    text: 'Improved oil palm, rubber and cocoa seedlings, certified maize seed, fertilisers and agrochemicals, backed by agronomic advice.',
+    for: 'Smallholders, outgrowers, cooperatives, new estate projects',
+    enquiry: 'general',
+  },
+];
+---
+
+<BaseLayout title="Products" description="Crude palm oil, palm kernels, natural rubber, cocoa beans, maize, seedlings and agro-inputs from Xanthos Farms in Bayelsa and Cross River States.">
+  <PageHero
+    eyebrow="Products"
+    title="Quality produce" accent="from our estates"
+    lead="From crude palm oil to rubber, cocoa and maize, our products are grown, processed and checked to meet the needs of buyers across Nigeria."
+    image={heroImg}
+    imageAlt="Ripe palm fruits on the ground"
+    crumbs={[{ label: 'Products' }]}
+  />
+
+  <section class="py-20 lg:py-28">
+    <div class="container-x">
+      <SectionHeading eyebrow="What we supply" title="Request a quote for any of our products" lead="Prices and availability depend on season and volume. Tell us what you need and we will get back to you with a quote." />
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          products.map((p) => (
+            <article class="reveal card flex flex-col">
+              <Image src={p.image} alt={p.alt} widths={[480, 800]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[16/10] w-full object-cover" />
+              <div class="flex flex-1 flex-col p-6">
+                <h2 class="text-xl font-semibold">{p.name}</h2>
+                <p class="mt-3 text-sm leading-relaxed text-muted">{p.text}</p>
+                <p class="mt-4 flex-1 text-xs text-muted">
+                  <span class="font-semibold text-forest">Ideal for:</span> {p.for}
+                </p>
+                <a href={`/contact/?enquiry=${p.enquiry}&product=${encodeURIComponent(p.name)}`} class="btn-forest mt-6 self-start">
+                  Request a quote
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Buying in volume?" text="We work with refiners, processors, distributors and institutional buyers on regular supply and off-take arrangements." primary={{ label: 'Talk to our sales team', href: '/contact/?enquiry=produce' }} />
+</BaseLayout>

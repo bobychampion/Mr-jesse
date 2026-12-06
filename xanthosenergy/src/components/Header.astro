@@ -1,0 +1,107 @@
+---
+import logo from '../assets/brand/xanthos-energy-logo-compact.svg';
+import { nav, company } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+const mobile = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: '/contact/' }];
+---
+
+<header class="sticky top-0 z-50 border-b border-charcoal/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+  <div class="hidden bg-charcoal text-xs text-white/75 md:block">
+    <div class="container-x flex h-9 items-center justify-between">
+      <p class="flex items-center gap-2">
+        <span class="h-1.5 w-1.5 rotate-45 bg-ember"></span>
+        {company.addressShort}, Bayelsa State
+      </p>
+      <div class="flex items-center gap-5">
+        <a href={company.phones[0].href} class="hover:text-ember-light">{company.phones[0].label}</a>
+        <a href={`mailto:${company.email}`} class="hover:text-ember-light">{company.email}</a>
+        {
+          company.webmail && (
+            <a href={company.webmail} target="_blank" rel="noopener noreferrer" class="rounded border border-white/25 px-3 py-0.5 hover:border-ember-light hover:text-ember-light">
+              Staff Webmail
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
+    <a href="/" class="shrink-0" aria-label={`${company.name} home`}>
+      <img src={logo.src} alt={company.name} width="220" height="52" class="h-10 w-auto lg:h-12" />
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  'relative px-4 py-2 text-sm font-semibold transition-colors',
+                  isActive(item.href) ? 'text-ember' : 'text-ink/80 hover:text-ember',
+                ]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/contact/" class="btn-primary hidden sm:inline-flex">Request a Quote</a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-charcoal hover:bg-mist lg:hidden"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="Open menu"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="menu-open" d="M4 7h16M4 12h16M4 17h16"></path>
+          <path class="menu-close hidden" d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-menu" aria-label="Mobile" class="hidden border-t border-charcoal/10 bg-white lg:hidden">
+    <ul class="container-x flex flex-col py-3">
+      {
+        mobile.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                'block rounded-md px-3 py-3 text-base font-semibold',
+                (item.href === '/' ? path === '/' : isActive(item.href)) ? 'bg-sand text-ember' : 'text-ink hover:bg-mist',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    btn.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
+    menu?.classList.toggle('hidden', open);
+    btn.querySelector('.menu-open')?.classList.toggle('hidden', !open);
+    btn.querySelector('.menu-close')?.classList.toggle('hidden', open);
+  });
+</script>

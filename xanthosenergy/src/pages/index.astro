@@ -1,0 +1,253 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { company, services, gallery } from '../data/site';
+import heroImg from '../assets/images/stock/platform-hero.jpg';
+import mangroveImg from '../assets/images/stock/river-mangroves.jpg';
+
+const chain = [
+  { name: 'Upstream', text: 'Produced water treatment, waste management, marine support and decommissioning for operators in the field.' },
+  { name: 'Midstream', text: 'Marine logistics and haulage that move people, equipment, products and waste safely across land and water.' },
+  { name: 'Downstream', text: 'Marketing and delivery of refined petroleum products to companies and hard-to-reach communities.' },
+  { name: 'Environment', text: 'Oil spill clean-up, soil and creek remediation and mangrove restoration that return land and water to life.' },
+];
+
+const waste = [
+  { step: 'Collect', text: 'Waste is sorted on location and sealed in certified, covered skips.' },
+  { step: 'Transport', text: 'Compliant low-bed trucks and trained operators move it to our facility.' },
+  { step: 'Separate', text: 'Settling tanks split oil, water and sludge; oil is recovered.' },
+  { step: 'Treat', text: 'Thermal desorption, incineration or cement stabilisation, as each stream needs.' },
+  { step: 'Discharge', text: 'Treated water meets regulatory standards before release.' },
+  { step: 'Document', text: 'Tracking and statutory records kept for every consignment.' },
+];
+
+const strengths = [
+  { name: 'Quality', text: 'Materials and machinery tested in standard laboratories, with independent consultants retained for objective checks.' },
+  { name: 'Safety', text: 'Safe handling at every stage — certified skips, trained and certified operators, fit-for-purpose vehicles.' },
+  { name: 'Excellence', text: 'Experienced professionals and equipment of international standard on every project.' },
+  { name: 'Niger Delta reach', text: 'Road and marine capability that gets crews, products and equipment to difficult terrain.' },
+  { name: 'Innovation', text: 'Continuous investment in research, development and modern treatment technology.' },
+  { name: 'Compliance', text: 'Current tax, NSITF and ITF clearances and registration on the national contractors database.' },
+];
+
+const featured = gallery.slice(0, 3);
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="grid-bg relative isolate overflow-hidden bg-charcoal">
+    <div class="absolute inset-y-0 right-0 -z-10 hidden w-[50%] lg:block" style="clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%)">
+      <Image src={heroImg} alt="" widths={[800, 1200, 1600]} sizes="50vw" quality={70} class="h-full w-full object-cover" loading="eager" fetchpriority="high" />
+      <div class="absolute inset-0 bg-gradient-to-r from-charcoal/70 via-charcoal/25 to-transparent"></div>
+    </div>
+    <div class="absolute inset-0 -z-20 lg:hidden">
+      <Image src={heroImg} alt="" widths={[640, 1000]} sizes="100vw" quality={60} class="h-full w-full object-cover opacity-25" loading="eager" />
+    </div>
+    <div class="container-x grid items-center gap-12 py-20 sm:py-24 lg:min-h-[78svh] lg:grid-cols-12 lg:py-28">
+      <div class="lg:col-span-7">
+        <p class="eyebrow text-ember-light">{company.strapline}</p>
+        <h1 class="mt-5 text-4xl leading-[1.08] font-extrabold text-white sm:text-6xl">
+          Energy services for the <span class="text-ember">Niger Delta</span> and beyond
+        </h1>
+        <p class="mt-7 max-w-xl text-lg leading-relaxed text-white/80">
+          Petroleum products, marine logistics, oil spill remediation, oilfield waste and water treatment, decommissioning and civil works — delivered from Yenagoa with quality, safety and excellence.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="/services/" class="btn-primary">Explore Our Services</a>
+          <a href="/contact/?enquiry=quote" class="btn-outline">Request a Quote</a>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 lg:ml-auto lg:max-w-sm">
+          <div class="bg-charcoal-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Established</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-white">2018</dd>
+          </div>
+          <div class="bg-charcoal-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Service lines</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-white">{services.length}</dd>
+          </div>
+          <div class="bg-charcoal-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Juvenile mangroves</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-ember">50,000+</dd>
+          </div>
+          <div class="bg-charcoal-900/85 p-6 backdrop-blur">
+            <dt class="text-xs tracking-widest text-white/55 uppercase">Incineration</dt>
+            <dd class="mt-2 font-display text-3xl font-extrabold text-white">1,300°C</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust strip -->
+  <section class="border-b border-charcoal/10 bg-mist">
+    <ul class="container-x grid grid-cols-2 gap-x-6 gap-y-4 py-6 text-sm font-medium text-muted md:grid-cols-4">
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-ember"></span>CAC registered · RC {company.rc}</li>
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-ember"></span>Registered with the BPP</li>
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-ember"></span>Tax, NSITF &amp; ITF compliant</li>
+      <li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rotate-45 bg-ember"></span>Headquartered in Yenagoa</li>
+    </ul>
+  </section>
+
+  <!-- Who we are + value chain -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid gap-14 lg:grid-cols-12">
+      <div class="reveal lg:col-span-5">
+        <SectionHeading eyebrow="Who we are" title="An integrated energy services company" />
+        <div class="prose-x mt-6">
+          <p>
+            Xanthos Energy Limited serves companies at every stage of the energy value chain. Our roots run through upstream, midstream and downstream petroleum operations, marine logistics and the environmental work that keeps the Niger Delta productive.
+          </p>
+          <p>
+            We are solution-oriented: we bring practical, modern technology to each problem and keep improving through research and development.
+          </p>
+        </div>
+        <a href="/about/" class="btn-outline-dark mt-4">More about us</a>
+      </div>
+      <ol class="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+        {
+          chain.map((c, i) => (
+            <li class="reveal card relative border-t-4 border-ember p-7">
+              <span class="font-display text-sm font-bold tracking-widest text-ember">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-2 text-xl font-bold">{c.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{c.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="bg-mist py-20 lg:py-28">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHeading eyebrow="What we do" title="Seven service lines, one dependable partner" />
+        <a href="/services/" class="btn-outline-dark self-start lg:self-auto">All services</a>
+      </div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          services.map((s) => (
+            <a href={`/services/${s.slug}/`} class="card group reveal flex flex-col transition-transform hover:-translate-y-1">
+              <div class="relative overflow-hidden">
+                <Image src={s.image} alt={s.imageAlt} widths={[400, 700]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                {s.badge && <span class="absolute top-4 right-4 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ember-dark shadow">{s.badge}</span>}
+                <span class="absolute -bottom-6 left-6 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-charcoal text-ember shadow-lg transition-colors group-hover:bg-ember group-hover:text-white">
+                  <Icon d={s.icon} />
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-7 pt-10">
+                <h3 class="text-lg font-bold">{s.title}</h3>
+                <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{s.short}</p>
+                <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-ember">
+                  Learn more <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </a>
+          ))
+        }
+        <div class="reveal flex flex-col justify-between gap-6 rounded-xl bg-ember p-7 text-white">
+          <div>
+            <p class="text-xs font-bold tracking-[0.22em] text-white/80 uppercase">Not sure where to start?</p>
+            <p class="mt-3 font-display text-2xl font-bold">Tell us about the site, the spill or the job.</p>
+          </div>
+          <a href="/contact/" class="btn self-start bg-white text-charcoal hover:bg-charcoal hover:text-white">Talk to our team</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Waste to value -->
+  <section class="grid-bg bg-charcoal py-20 lg:py-28">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHeading eyebrow="Waste to value" title="Oilfield waste, managed from cradle to grave" light lead="We collect, transport, treat and document oil industry waste — and recover oil from it where we can." />
+        <a href="/services/waste-management/" class="btn-primary mt-8">Waste management</a>
+      </div>
+      <ol class="grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+        {
+          waste.map((w, i) => (
+            <li class="reveal bg-charcoal p-7">
+              <span class="font-display text-4xl font-extrabold text-ember/80">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-3 text-lg font-bold text-white">{w.step}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-white/70">{w.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Environment -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal">
+        <SectionHeading eyebrow="Remediation" title="Bringing polluted land and creeks back to life" />
+        <div class="prose-x mt-6">
+          <p>
+            We clean up and remediate hydrocarbon-impacted land, swamps, creeks and shorelines using Oil Spill Eater II — a non-toxic bioremediation agent that breaks oil down through bio-surfactants and enzymes.
+          </p>
+          <p>Where oil has killed mangroves, we replant them from our own nursery and restore the wetland.</p>
+        </div>
+        <a href="/services/oil-spill-remediation/" class="btn-dark mt-4">Clean-up &amp; remediation</a>
+      </div>
+      <div class="reveal relative overflow-hidden rounded-2xl bg-sand">
+        <Image src={mangroveImg} alt="Mangroves lining a calm river" widths={[600, 1000]} sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[16/7] w-full object-cover" />
+        <div class="p-10 pt-8 sm:p-12 sm:pt-8">
+        <p class="font-display text-6xl font-extrabold text-ember sm:text-7xl">50,000+</p>
+        <p class="mt-3 max-w-xs text-lg font-semibold text-charcoal">juvenile mangroves in our nursery, ready to transplant</p>
+        <ul class="tick-list mt-8 text-sm">
+          <li>Land and soil remediation by land farming and windrows</li>
+          <li>Swamp, creek and shoreline clean-up</li>
+          <li>Contamination treated beyond one metre deep</li>
+          <li>Spill waste sorted for approved treatment and disposal</li>
+        </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects teaser -->
+  <section class="bg-mist py-20 lg:py-28">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHeading eyebrow="Civil works" title="Buildings that stand the test of time" lead="Schools, halls, offices and homes — from feasibility and design to construction and handover." />
+        <a href="/projects/" class="btn-outline-dark self-start lg:self-auto">See our projects</a>
+      </div>
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {
+          featured.map((g) => (
+            <figure class="reveal card">
+              <Image src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 768px) 33vw, 100vw" class="aspect-[4/3] w-full object-cover" />
+              <figcaption class="px-5 py-4 text-sm font-semibold text-charcoal">{g.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x">
+      <SectionHeading eyebrow="Why Xanthos Energy" title="Quality. Safety. Excellence." center />
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          strengths.map((s) => (
+            <div class="reveal rounded-xl border border-charcoal/10 p-7">
+              <span class="block h-1 w-10 bg-ember"></span>
+              <h3 class="mt-5 text-lg font-bold">{s.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

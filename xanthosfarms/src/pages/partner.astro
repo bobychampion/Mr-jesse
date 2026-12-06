@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+import heroImg from '../assets/images/farmer-field.jpg';
+import farmersImg from '../assets/images/maize-farmer.jpg';
+import investorsImg from '../assets/images/aerial-farmland.jpg';
+import buyersImg from '../assets/images/cocoa-beans-hands.jpg';
+import projectsImg from '../assets/images/road-construction.jpg';
+
+const groups = [
+  {
+    id: 'farmers',
+    eyebrow: 'Smallholders & outgrowers',
+    title: 'Grow with us',
+    image: farmersImg,
+    alt: 'A farmer standing in a maize field',
+    points: [
+      'Improved oil palm, rubber and cocoa seedlings, and certified maize seed',
+      'Agro-inputs: fertilisers and agrochemicals',
+      'Agronomic training in good agricultural practices and record keeping',
+      'Custom milling (toll processing) for farmers without equipment',
+      'Off-take arrangements with fair, transparent pricing',
+    ],
+    cta: { label: 'Join our outgrower network', href: '/contact/?enquiry=general' },
+  },
+  {
+    id: 'buyers',
+    eyebrow: 'Buyers & processors',
+    title: 'Reliable supply',
+    image: buyersImg,
+    alt: 'Hands holding dried cocoa beans',
+    points: [
+      'Crude palm oil checked for FFA, moisture and impurities',
+      'Palm kernels and by-products',
+      'Natural rubber: field latex and cup lump',
+      'Fermented, dried cocoa beans and maize grain',
+      'Supply and off-take agreements for regular volumes',
+    ],
+    cta: { label: 'Request a quote', href: '/contact/?enquiry=produce' },
+  },
+  {
+    id: 'investors',
+    eyebrow: 'Investors & development partners',
+    title: 'Invest in sustainable agribusiness',
+    image: investorsImg,
+    alt: 'Aerial view of green farmland',
+    points: [
+      'Strong domestic demand for palm oil that outstrips local supply',
+      'Bayelsa and Cross River climates well suited to oil palm, rubber and cocoa',
+      'An integrated value chain from nursery to mill to market',
+      'Statutory compliance: CAC, tax, PenCom, NSITF, ITF and BPP',
+      'Experienced leadership in agronomy, engineering and finance',
+    ],
+    cta: { label: 'Speak with our MD/CEO', href: '/contact/?enquiry=partnership' },
+  },
+  {
+    id: 'projects',
+    eyebrow: 'Public & private project owners',
+    title: 'Infrastructure that works',
+    image: projectsImg,
+    alt: 'A road under construction',
+    points: [
+      'Farm-to-market roads, culverts and bridges',
+      'Drainage, earthworks, land reclamation and sand filling',
+      'Buildings, warehouses and agro-industrial facilities',
+      'Boreholes and water reticulation',
+      'Registered on the BPP national database of contractors',
+    ],
+    cta: { label: 'Discuss your project', href: '/contact/?enquiry=construction' },
+  },
+];
+---
+
+<BaseLayout title="Partner With Us" description="Partner with Xanthos Farms as an outgrower, buyer, investor or project owner. Fair off-take, quality produce and dependable construction in Bayelsa and Cross River States.">
+  <PageHero
+    eyebrow="Partner with us"
+    title="Building a sustainable future," accent="together"
+    lead="We invite farmers, businesses, investors and project owners to partner with us in building a sustainable and prosperous future for the Niger Delta."
+    image={heroImg}
+    imageAlt="A farmer tending crops"
+    crumbs={[{ label: 'Partner With Us' }]}
+  >
+    <nav aria-label="Partner types" class="mt-8 flex flex-wrap gap-2">
+      {groups.map((g) => <a href={`#${g.id}`} class="rounded-full border border-white/40 px-4 py-2 text-sm text-white hover:bg-white hover:text-forest">{g.eyebrow}</a>)}
+    </nav>
+  </PageHero>
+
+  <section class="py-20 lg:py-28">
+    <div class="container-x space-y-20 lg:space-y-28">
+      {
+        groups.map((g, i) => (
+          <article id={g.id} class="reveal grid scroll-mt-28 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div class:list={[i % 2 === 1 && 'lg:order-2']}>
+              <Image src={g.image} alt={g.alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" class="feature-img aspect-[4/3] w-full object-cover" />
+            </div>
+            <div>
+              <SectionHeading eyebrow={g.eyebrow} title={g.title} />
+              <ul class="tick-list mt-6">
+                {g.points.map((p) => <li>{p}</li>)}
+              </ul>
+              <a href={g.cta.href} class="btn-primary mt-4">{g.cta.label}</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand title="Not sure where you fit?" text="Tell us a little about what you have in mind and we will point you to the right person on our team." secondary={{ label: 'Our services', href: '/services/' }} />
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { gallery, equipment } from '../data/site';
+import hero from '../assets/images/school-blocks-blue-roof.jpg';
+---
+
+<BaseLayout title="Projects" description="Building projects delivered by Xanthos Energy Limited — classroom blocks, halls, offices and external works — and the plant and equipment available to our projects.">
+  <PageHero eyebrow="Projects" title="Work on the ground" lead="A selection of buildings we have delivered, and the plant and equipment available to our projects." image={hero} imageAlt="School buildings with blue roofs around a courtyard" crumbs={[{ label: 'Projects' }]} />
+
+  <section class="py-20 lg:py-24">
+    <div class="container-x">
+      <SectionHeading eyebrow="Civil works" title="Buildings delivered" lead="Classroom blocks, multi-purpose halls, office and residential buildings, sanitation facilities and external works such as interlocking paving." />
+      <div class="mt-12 columns-1 gap-6 sm:columns-2 lg:columns-3">
+        {
+          gallery.map((g) => (
+            <figure class="reveal card mb-6 break-inside-avoid">
+              <Image src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="w-full" />
+              <figcaption class="px-5 py-4 text-sm font-semibold text-charcoal">{g.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-mist py-20 lg:py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHeading eyebrow="Plant & equipment" title="Equipped for heavy work" lead="Earthmoving, lifting and haulage equipment available to our construction, remediation and decommissioning projects." />
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+        {
+          equipment.map((e) => (
+            <li class="reveal flex items-start gap-4 rounded-xl bg-white p-5 shadow-sm">
+              <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rotate-45 bg-ember"></span>
+              <div>
+                <p class="font-semibold text-charcoal">{e.name}</p>
+                <p class="mt-0.5 text-sm text-muted">{e.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand title="Planning a building or site project?" text="From soil tests and design to construction and handover, tell us what you need built." />
+</BaseLayout>

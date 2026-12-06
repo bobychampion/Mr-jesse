@@ -1,0 +1,43 @@
+# Xanthos Farms website: Apache settings for cPanel hosting
+
+# Custom "page not found" page
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Always use HTTPS. Turn on the free SSL certificate in cPanel (SSL/TLS Status / AutoSSL) first.
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Use one address: send xanthosfarms.com to www.xanthosfarms.com
+  RewriteCond %{HTTP_HOST} ^xanthosfarms\.com$ [NC]
+  RewriteRule ^ https://www.xanthosfarms.com%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Don't list folder contents
+Options -Indexes
+
+# Compress text files
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml text/xml
+</IfModule>
+
+# Browser caching: Astro's /_astro/ files have unique names, so they can be cached for a year
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

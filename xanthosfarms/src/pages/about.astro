@@ -1,0 +1,169 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company, values, leadership } from '../data/site';
+
+import heroImg from '../assets/images/farm-workers-planting.jpg';
+import storyImg from '../assets/images/woman-planting.jpg';
+import mark from '../assets/brand/xanthos-mark.svg';
+
+const facts = [
+  ['Registered name', company.name],
+  ['Registration', `RC ${company.rc} (Corporate Affairs Commission)`],
+  ['Company type', 'Private company limited by shares; Nigerian owned'],
+  ['Incorporated', company.incorporated],
+  ['Headquarters', 'Yenagoa, Bayelsa State, Nigeria'],
+  ['Core business', 'Oil palm farming and milling'],
+  ['Other services', 'Rubber, cocoa and maize estates; general agricultural services; civil construction'],
+  ['Operating areas', 'Bayelsa State (Nembe, Ogbia and Yenagoa) and Cross River State'],
+];
+
+const initials = (n: string) =>
+  n
+    .replace(/^(Dr\.|Engr\.)\s*/, '')
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+---
+
+<BaseLayout title="About Us" description="Xanthos Farms Limited is a Nigerian-owned agribusiness headquartered in Yenagoa, Bayelsa State, with presence in Cross River State. Learn about our story, vision, mission, values and leadership.">
+  <PageHero
+    eyebrow="About Xanthos Farms"
+    title="Rooted in the Niger Delta," accent="growing for Nigeria"
+    lead="A Nigerian-owned integrated agribusiness and infrastructure enterprise, incorporated in 2022, headquartered in Yenagoa, Bayelsa State, with presence in Cross River State."
+    image={heroImg}
+    imageAlt="Farm workers planting crops in a field"
+    crumbs={[{ label: 'About Us' }]}
+  />
+
+  <!-- Story -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal">
+        <SectionHeading eyebrow="Our story" title="Turning land, water and people into lasting prosperity" />
+        <div class="prose-x mt-6">
+          <p>
+            Xanthos Farms Limited is a Nigerian-owned private company limited by shares, incorporated under the Companies and Allied Matters Act 2020 on {company.incorporated} (RC {company.rc}) and headquartered in Yenagoa, Bayelsa State, with presence in Cross River State.
+          </p>
+          <p>
+            The company is built around one conviction: that the Niger Delta’s land, water and people can be turned into lasting, sustainable prosperity. Our core business is oil palm farming and milling, complemented by major rubber, cocoa and maize estates and a range of general agricultural services.
+          </p>
+          <p>
+            To extend the value we bring to partners and communities, we also offer civil construction services, including the farm, mill and access infrastructure on which productive agriculture depends.
+          </p>
+        </div>
+      </div>
+      <div class="reveal">
+        <Image src={storyImg} alt="A woman planting seedlings in a field" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" class="feature-img aspect-[4/3] w-full object-cover" />
+        <div class="mt-6 flex items-start gap-5 rounded-2xl bg-sage p-6">
+          <img src={mark.src} alt="" width="64" height="64" class="h-16 w-16 shrink-0" loading="lazy" />
+          <div>
+            <h3 class="text-xl font-semibold">What’s in a name?</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              “Xanthos” comes from the Greek word for <em>golden vitality</em>, reflecting our aim of cultivating abundance for communities, partners and stakeholders.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vision & mission -->
+  <section class="frond-bg bg-forest py-20 lg:py-24">
+    <div class="container-x grid gap-6 md:grid-cols-2">
+      <div class="reveal rounded-2xl border border-white/10 bg-white/5 p-8 lg:p-10">
+        <p class="eyebrow text-gold-light">Our vision</p>
+        <p class="mt-4 font-display text-2xl leading-snug text-white lg:text-3xl">
+          To be a leading agricultural enterprise in Nigeria, recognised for excellence in oil palm, rubber, cocoa and maize production and for driving positive change through sustainable and inclusive agribusiness and infrastructure solutions.
+        </p>
+      </div>
+      <div class="reveal rounded-2xl border border-white/10 bg-white/5 p-8 lg:p-10">
+        <p class="eyebrow text-gold-light">Our mission</p>
+        <p class="mt-4 font-display text-2xl leading-snug text-white lg:text-3xl">
+          To revolutionise agriculture by delivering premium produce and innovative services that empower communities, promote sustainability and ensure food security for future generations.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x">
+      <SectionHeading eyebrow="Core values" title="What guides our work" center />
+      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          values.map((v, i) => (
+            <div class="reveal card p-6">
+              <span class="font-display text-3xl font-semibold text-gold">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-3 text-lg font-semibold">{v.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <blockquote class="reveal mx-auto mt-14 max-w-3xl rounded-2xl border-l-4 border-gold bg-white p-8 text-center shadow-sm">
+        <p class="font-display text-xl leading-relaxed text-forest sm:text-2xl">
+          Our promise: to deliver reliable, high-quality produce and services, delivered responsibly, on time, and in partnership with the communities that host us.
+        </p>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- Leadership -->
+  <section id="leadership" class="bg-sage py-20 lg:py-28">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="Leadership"
+        title="Management and key personnel"
+        lead="Xanthos Farms is led by a team of agricultural experts, agronomists and business professionals committed to operational excellence, sound governance and delivering value to clients and communities."
+      />
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          leadership.map((p) => (
+            <article class="reveal card flex gap-5 p-6">
+              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-forest font-display text-xl text-gold-light" aria-hidden="true">
+                {initials(p.name)}
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-lg leading-snug font-semibold">{p.name}</h3>
+                <p class="mt-1 text-sm font-medium text-palm">{p.role}</p>
+                <p class="mt-2 text-sm text-muted">{p.creds}</p>
+                {p.email && (
+                  <a href={`mailto:${p.email}`} class="mt-3 inline-block text-sm break-all text-leaf hover:text-forest">
+                    {p.email}
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- At a glance -->
+  <section class="py-20 lg:py-28">
+    <div class="container-x grid gap-12 lg:grid-cols-3">
+      <div>
+        <SectionHeading eyebrow="At a glance" title="Company facts" />
+      </div>
+      <dl class="reveal card divide-y divide-forest/10 lg:col-span-2">
+        {
+          facts.map(([k, v]) => (
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+              <dt class="text-sm font-semibold text-forest">{k}</dt>
+              <dd class="text-sm text-muted sm:col-span-2">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

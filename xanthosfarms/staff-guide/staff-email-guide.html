@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff Email Guide · Xanthos Farms Limited</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 14mm; }
+  :root { --forest:#143F2A; --leaf:#2E6B3F; --gold:#C9A227; --palm:#C2531B; --ink:#1C2620; --muted:#55635a; --line:#dfe5df; --sage:#eef3ec; --hl:#E8542A; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 22pt; color: var(--forest); margin: 0; line-height: 1.15; }
+  h2 { font-size: 15pt; color: var(--forest); margin: 0 0 4px; }
+  h3 { font-size: 11.5pt; color: var(--forest); margin: 16px 0 6px; }
+  p { margin: 0 0 8px; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .top { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid var(--forest); padding-bottom: 10px; margin-bottom: 14px; }
+  .top img { height: 54px; }
+  .top .tag { text-align:right; font-size: 9pt; color: var(--muted); }
+  .eyebrow { font-size: 8pt; text-transform: uppercase; letter-spacing: 1.6px; color: var(--gold); font-weight: 700; }
+  .lead { font-size: 11.5pt; color: var(--muted); margin-top: 6px; }
+  .options { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .opt { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .opt b { color: var(--forest); font-size: 11.5pt; }
+  .opt .num { display:inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--forest); color:#fff; align-items:center; justify-content:center; font-weight:700; font-size: 10pt; margin-right: 6px; }
+  .card { background: var(--sage); border-left: 4px solid var(--gold); border-radius: 6px; padding: 12px 14px; margin: 10px 0; }
+  table.settings { width:100%; border-collapse: collapse; font-size: 10pt; }
+  table.settings th { text-align:left; background: var(--forest); color:#fff; padding: 6px 10px; font-weight:600; }
+  table.settings td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.settings td:first-child { color: var(--muted); width: 38%; }
+  table.settings code, code { font-family: Consolas, "Courier New", monospace; background:#fff; border:1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 9.8pt; color: var(--ink); }
+  .warn { background: #fff6ec; border-left: 4px solid var(--palm); border-radius: 6px; padding: 9px 12px; margin: 10px 0; font-size: 9.8pt; }
+  ol.steps { margin: 6px 0 8px; padding-left: 0; list-style: none; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 34px; margin-bottom: 8px; }
+  ol.steps > li::before { content: counter(s); position:absolute; left:0; top: -1px; width: 24px; height: 24px; border-radius: 50%; background: var(--forest); color:#fff; font-weight:700; font-size: 10pt; display:flex; align-items:center; justify-content:center; }
+  .shot { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display:inline-block; width: 100%; }
+  .shot img { display:block; width:100%; }
+  .hl { position:absolute; border: 3px solid var(--hl); border-radius: 6px; box-shadow: 0 0 0 3px rgba(232,84,42,.18); }
+  .badge { position:absolute; width: 24px; height: 24px; border-radius:50%; background: var(--hl); color:#fff; font-weight:700; font-size: 11pt; display:flex; align-items:center; justify-content:center; transform: translate(-50%,-50%); }
+  .caption { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items:start; }
+  .phones { display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 4px; }
+  .phone { border: 7px solid #222; border-radius: 22px; background:#fff; height: 338px; overflow:hidden; position: relative; font-size: 8.4pt; }
+  .phone .bar { background: #0F6CBD; color:#fff; padding: 9px 10px; font-weight:600; font-size: 9pt; }
+  .phone .body { padding: 10px; }
+  .phone .lbl { color:#666; font-size: 7.6pt; margin: 5px 0 2px; }
+  .phone .fld { border: 1px solid #c9c9c9; border-radius: 4px; padding: 4px 6px; font-size: 8.2pt; background:#fff; }
+  .phone .fld.on { border: 2px solid var(--hl); background: #fff7f3; }
+  .phone .btn { margin-top: 10px; background:#0F6CBD; color:#fff; text-align:center; border-radius: 4px; padding: 6px; font-weight:600; }
+  .phone .btn.on { box-shadow: 0 0 0 3px var(--hl); }
+  .phone .link { color:#0F6CBD; margin-top: 10px; font-weight:600; }
+  .phone .link.on { outline: 2px solid var(--hl); outline-offset: 2px; border-radius: 3px; }
+  .phone .tile { border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin-top: 7px; font-weight:600; }
+  .phone .tile.on { border: 2px solid var(--hl); background:#fff7f3; }
+  .phone .sec { font-weight:700; color:#0F6CBD; margin-top: 6px; font-size: 8.2pt; }
+  .phone .tag { position:absolute; bottom: 6px; left: 0; right: 0; text-align:center; font-size: 7pt; color:#999; }
+  .phonecap { text-align:center; font-size: 9pt; color: var(--muted); }
+  .phonecap b { color: var(--forest); }
+  .apps { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .app { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .app h3 { margin-top: 0; }
+  ul.trouble { padding-left: 18px; margin: 6px 0; }
+  ul.trouble li { margin-bottom: 6px; }
+  .foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 8.5pt; color: var(--muted); text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: overview + settings -->
+<section class="page">
+  <div class="top">
+    <img src="../src/assets/brand/xanthos-logo-compact.svg" alt="Xanthos Farms Limited">
+    <div class="tag">Staff Email Guide<br>Prepared by Collab Tech Innovation</div>
+  </div>
+
+  <div class="eyebrow">For all staff</div>
+  <h1>How to read and send your Xanthos Farms email</h1>
+  <p class="lead">You can use your @xanthosfarms.com email in two ways. Choose whichever suits you. Many staff use both: the app on their phone, and webmail on a computer.</p>
+
+  <div class="options">
+    <div class="opt"><span class="num">1</span><b>Webmail in your browser</b><br>Nothing to install. Works on any phone or computer. Best for quick access or a shared computer. <i>See page 2.</i></div>
+    <div class="opt"><span class="num">2</span><b>An email app on your phone</b><br>Microsoft Outlook (recommended), the iPhone Mail app or the Gmail app. New mail arrives with a notification. <i>See pages 3–4.</i></div>
+  </div>
+
+  <h2>Your email settings</h2>
+  <p>Keep this table handy. The email apps ask for these details. <b>Use your own email address</b> wherever it says "your email address".</p>
+  <table class="settings">
+    <tr><th colspan="2">Account details</th></tr>
+    <tr><td>Email address / Username</td><td>Your full email address, e.g. <code>clark.samson@xanthosfarms.com</code></td></tr>
+    <tr><td>Password</td><td>Your email account's password (given to you by the administrator)</td></tr>
+    <tr><th colspan="2">Incoming mail (IMAP): recommended</th></tr>
+    <tr><td>Server</td><td><code>server265.web-hosting.com</code></td></tr>
+    <tr><td>Port</td><td><code>993</code></td></tr>
+    <tr><td>Security</td><td>SSL/TLS</td></tr>
+    <tr><th colspan="2">Outgoing mail (SMTP)</th></tr>
+    <tr><td>Server</td><td><code>server265.web-hosting.com</code></td></tr>
+    <tr><td>Port</td><td><code>465</code></td></tr>
+    <tr><td>Security</td><td>SSL/TLS</td></tr>
+    <tr><td>Authentication</td><td>Required. Use the same email address and password as above.</td></tr>
+  </table>
+
+  <div class="card">
+    <b>Why IMAP and not POP3?</b> IMAP keeps your mail on the server, so the same inbox, folders and sent items show on your phone, your computer and webmail. POP3 (port 995) downloads mail to one device only. Use it only if the administrator asks you to.
+  </div>
+
+  <div class="warn"><b>Keep your password private.</b> Xanthos Farms will never ask for your password by email or phone. If you forget it, ask the administrator to reset it.</div>
+
+  <div class="foot">Xanthos Farms Limited · Staff Email Guide · Page 1</div>
+</section>
+
+<!-- PAGE 2: webmail -->
+<section class="page">
+  <div class="eyebrow">Option 1</div>
+  <h2>Webmail in your browser</h2>
+  <p>Use Chrome, Safari or any browser, on your phone or a computer.</p>
+
+  <ol class="steps">
+    <li><b>Open the webmail page.</b> Go to <b>www.xanthosfarms.com</b> and tap <b>Staff Webmail</b> at the top of the page. On a phone, open the menu (☰) and tap <b>Staff Webmail</b> at the bottom. You can also type this address directly: <code>https://server265.web-hosting.com:2096</code>
+      <div class="shot" style="margin-top:8px">
+        <img src="img/website-header.png" alt="Website header with the Staff Webmail button">
+        <div class="hl" style="left:71.4%; top:5%; width:23.4%; height:25.5%"></div>
+      </div>
+      <div class="caption">The Staff Webmail button on the website (desktop view).</div>
+    </li>
+  </ol>
+
+  <div class="two">
+    <div>
+      <div class="shot">
+        <img src="img/webmail-login.png" alt="Webmail login page">
+        <div class="hl" style="left:15.8%; top:38.9%; width:68.2%; height:10.6%"></div>
+        <div class="badge" style="left:13%; top:44.2%">1</div>
+        <div class="hl" style="left:15.8%; top:64.6%; width:68.2%; height:10.6%"></div>
+        <div class="badge" style="left:13%; top:69.9%">2</div>
+        <div class="hl" style="left:15.8%; top:82.8%; width:68.2%; height:10.2%"></div>
+        <div class="badge" style="left:13%; top:87.9%">3</div>
+      </div>
+      <div class="caption">The webmail login page.</div>
+    </div>
+    <div>
+      <ol class="steps" start="2" style="counter-reset: s 1">
+        <li><b>Email Address</b> <span style="color:var(--hl);font-weight:700">(1)</span>: type your full email address, e.g. <code>nimi.noah@xanthosfarms.com</code></li>
+        <li><b>Password</b> <span style="color:var(--hl);font-weight:700">(2)</span>: type your email password.</li>
+        <li>Tap <b>Log in</b> <span style="color:var(--hl);font-weight:700">(3)</span>.</li>
+        <li>Your inbox opens. If you are asked to choose a mail program, choose <b>Roundcube</b>. You can tick the box to remember your choice.</li>
+        <li>When you finish on a shared or public computer, click <b>Logout</b> (top right).</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Tip: put webmail on your phone's home screen</h3>
+  <p>Open the webmail page, then:</p>
+  <ul class="trouble">
+    <li><b>Android (Chrome):</b> tap the ⋮ menu (top right), then <b>Add to Home screen</b>.</li>
+    <li><b>iPhone (Safari):</b> tap the Share button (square with an arrow), then <b>Add to Home Screen</b>.</li>
+  </ul>
+  <p>An icon appears on your home screen that opens webmail with one tap.</p>
+
+  <div class="foot">Xanthos Farms Limited · Staff Email Guide · Page 2</div>
+</section>
+
+<!-- PAGE 3: Outlook -->
+<section class="page">
+  <div class="eyebrow">Option 2 · Recommended app</div>
+  <h2>Microsoft Outlook on your phone</h2>
+  <p>Outlook is free and works the same way on Android and iPhone. It gives you notifications for new mail, a calendar and contacts.</p>
+
+  <ol class="steps">
+    <li><b>Install Outlook.</b> Open the <b>Play Store</b> (Android) or the <b>App Store</b> (iPhone), search for <b>Microsoft Outlook</b>, and tap <b>Install</b> / <b>Get</b>. Check that the publisher is <b>Microsoft Corporation</b>.</li>
+    <li><b>Open Outlook</b> and tap <b>Add account</b> (or <b>Add email account</b>). If Outlook offers to sign in with a Google or Microsoft account, choose <b>Skip</b> / <b>Add another account</b>.</li>
+    <li><b>Type your full email address</b> and tap <b>Continue</b> (screen A).</li>
+    <li>If Outlook does not find your settings automatically, tap <b>Set up account manually</b>, then choose <b>IMAP</b> (screen B).</li>
+    <li><b>Fill in the form</b> (screen C). Turn on <b>Advanced settings</b>, then type the values from page 1:
+      <table class="settings" style="margin-top:6px">
+        <tr><td>Email address</td><td>your full email address</td></tr>
+        <tr><td>Display name</td><td>your name as you want people to see it, e.g. <i>Clark Samson, Xanthos Farms</i></td></tr>
+        <tr><td>IMAP host name · port · security</td><td><code>server265.web-hosting.com</code> · <code>993</code> · SSL/TLS</td></tr>
+        <tr><td>IMAP username · password</td><td>your full email address · your email password</td></tr>
+        <tr><td>SMTP host name · port · security</td><td><code>server265.web-hosting.com</code> · <code>465</code> · SSL/TLS</td></tr>
+        <tr><td>SMTP username · password</td><td>your full email address · your email password</td></tr>
+      </table>
+    </li>
+    <li>Tap the <b>✓ tick</b> (top right) or <b>Sign in</b>. Allow notifications when asked. Your inbox appears in a few seconds.</li>
+  </ol>
+
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">Add account</div>
+        <div class="body">
+          <div class="lbl">Enter your work or personal email address</div>
+          <div class="fld on">clark.samson@xanthosfarms.com</div>
+          <div class="btn on">Continue</div>
+          <div class="link">Set up account manually</div>
+        </div>
+        <div class="tag">Illustration</div>
+      </div>
+      <div class="phonecap"><b>A.</b> Enter your email address</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="bar">Choose account type</div>
+        <div class="body">
+          <div class="tile">Outlook / Office 365</div>
+          <div class="tile">Exchange</div>
+          <div class="tile">Gmail</div>
+          <div class="tile on">IMAP</div>
+          <div class="tile">POP3</div>
+        </div>
+        <div class="tag">Illustration</div>
+      </div>
+      <div class="phonecap"><b>B.</b> Choose IMAP</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="bar">IMAP · Advanced settings</div>
+        <div class="body">
+          <div class="sec">Incoming mail</div>
+          <div class="lbl">IMAP host name</div><div class="fld on">server265.web-hosting.com</div>
+          <div class="lbl">Port · Security</div><div class="fld on">993 · SSL/TLS</div>
+          <div class="sec">Outgoing mail</div>
+          <div class="lbl">SMTP host name</div><div class="fld on">server265.web-hosting.com</div>
+          <div class="lbl">Port · Security</div><div class="fld on">465 · SSL/TLS</div>
+        </div>
+        <div class="tag">Illustration</div>
+      </div>
+      <div class="phonecap"><b>C.</b> Fill in the server settings</div>
+    </div>
+  </div>
+  <p class="caption" style="text-align:center">Illustrations show what to tap and fill in (highlighted in orange). Outlook's screens may look slightly different on your phone.</p>
+
+  <div class="foot">Xanthos Farms Limited · Staff Email Guide · Page 3</div>
+</section>
+
+<!-- PAGE 4: other apps + troubleshooting -->
+<section class="page">
+  <div class="eyebrow">Other apps</div>
+  <h2>Prefer a different app?</h2>
+  <p>Any email app that supports IMAP will work. These two are already on most phones.</p>
+
+  <div class="apps">
+    <div class="app">
+      <h3>iPhone: the built-in Mail app</h3>
+      <ol class="steps">
+        <li>Open <b>Settings</b> → <b>Apps</b> → <b>Mail</b> → <b>Mail Accounts</b> → <b>Add Account</b>. On older iPhones, go to <b>Settings</b> → <b>Mail</b> → <b>Accounts</b>.</li>
+        <li>Tap <b>Other</b> → <b>Add Mail Account</b>.</li>
+        <li>Enter your name, full email address, password and a description (e.g. <i>Xanthos Farms</i>). Tap <b>Next</b>.</li>
+        <li>Choose <b>IMAP</b>. Under <b>Incoming</b> and <b>Outgoing Mail Server</b>, enter <code>server265.web-hosting.com</code>, your full email address and your password.</li>
+        <li>Tap <b>Next</b>, then <b>Save</b>. Open the <b>Mail</b> app to see your inbox.</li>
+      </ol>
+    </div>
+    <div class="app">
+      <h3>Android: the Gmail app</h3>
+      <ol class="steps">
+        <li>Open <b>Gmail</b>, tap your profile picture (top right), then <b>Add another account</b>.</li>
+        <li>Choose <b>Other</b>. Type your full email address and tap <b>Manual setup</b>.</li>
+        <li>Choose <b>Personal (IMAP)</b> and enter your password.</li>
+        <li><b>Incoming server:</b> <code>server265.web-hosting.com</code>, port <code>993</code>, security <b>SSL/TLS</b>.</li>
+        <li><b>Outgoing server:</b> <code>server265.web-hosting.com</code>, port <code>465</code>, security <b>SSL/TLS</b>, with <b>Require sign-in</b> on.</li>
+        <li>Tap <b>Next</b> until finished. Switch between accounts by tapping your profile picture.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2 style="margin-top:18px">If something doesn't work</h2>
+  <ul class="trouble">
+    <li><b>"Incorrect password" or "Authentication failed":</b> check that the username is your <i>full</i> email address, and retype the password carefully (it is case-sensitive). Try logging in to webmail. If that also fails, ask the administrator to reset your password.</li>
+    <li><b>Can receive but can't send:</b> check the outgoing (SMTP) settings: server <code>server265.web-hosting.com</code>, port <code>465</code>, SSL/TLS, and sign-in turned on with your email and password.</li>
+    <li><b>"Cannot connect to server" or a certificate warning:</b> check that the server name is exactly <code>server265.web-hosting.com</code> and the ports are <code>993</code> and <code>465</code> with SSL/TLS. Check your internet connection. Don't accept a certificate warning for any other server name.</li>
+    <li><b>Mail shows on one device but not another:</b> the account was probably set up with POP3. Remove it from the app and add it again using IMAP.</li>
+    <li><b>Changed your password?</b> Update it in every app where your email is set up, or those apps will stop receiving mail.</li>
+  </ul>
+
+  <div class="card" style="margin-top:14px">
+    <b>Need help?</b> Contact the website and email administrator, <b>Aghogho Champion (Collab Tech Innovation)</b>. Never send your password in an email or text message.
+  </div>
+
+  <div class="foot">Xanthos Farms Limited · Staff Email Guide · Page 4</div>
+</section>
+
+</body>
+</html>

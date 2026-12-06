@@ -1,0 +1,29 @@
+---
+interface Props {
+  title?: string;
+  text?: string;
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+const {
+  title = 'Talk to Us',
+  text = 'Whether you are seeking palm oil, rubber, cocoa or maize, expert agricultural services, or dependable civil construction — we would like to hear from you.',
+  primary = { label: 'Contact Us', href: '/contact/' },
+  secondary,
+} = Astro.props;
+---
+
+<section class="on-dark relative overflow-hidden bg-forest-900">
+  <div class="container-x flex flex-col items-center py-20 text-center lg:py-24">
+    <svg viewBox="0 0 64 56" class="h-14 w-16 text-gold-light" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 6h34v22H18l-8 7v-7H4z"></path>
+      <path d="M44 18h16v22h-6v7l-8-7H26V34"></path>
+    </svg>
+    <h2 class="mt-6 text-3xl text-white sm:text-4xl">{title}</h2>
+    <p class="mt-4 max-w-2xl text-lg text-white/75">{text}</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href={primary.href} class="btn-gold">{primary.label}</a>
+      {secondary && <a href={secondary.href} class="btn-outline">{secondary.label}</a>}
+    </div>
+  </div>
+</section>

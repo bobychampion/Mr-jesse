@@ -1,0 +1,21 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** Optional words shown after the title in gold (two-tone heading). */
+  accent?: string;
+  lead?: string;
+  center?: boolean;
+  light?: boolean;
+}
+const { eyebrow, title, accent, lead, center = false, light = false } = Astro.props;
+---
+
+<div class:list={['max-w-3xl', center && 'mx-auto text-center']}>
+  {eyebrow && <p class:list={['eyebrow', light && 'text-gold-light']}>{eyebrow}</p>}
+  <h2 class:list={['mt-3 text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]', light && 'text-white']}>
+    {title}{accent && <> <span class={light ? 'accent-light' : 'accent'}>{accent}</span></>}
+  </h2>
+  <span class:list={['gold-rule mt-5', center && 'mx-auto']}></span>
+  {lead && <p class:list={['mt-5 text-lg leading-relaxed', light ? 'text-white/80' : 'text-muted']}>{lead}</p>}
+</div>

@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { Image } from 'astro:assets';
+import { services } from '../../data/site';
+import heroImg from '../../assets/images/stock/refinery.jpg';
+---
+
+<BaseLayout title="Our Services" description="Petroleum product marketing, marine logistics, oil spill clean-up and remediation, oilfield waste management, produced water treatment, decommissioning and civil works from Xanthos Energy Limited, Yenagoa.">
+  <PageHero
+    eyebrow="Our services"
+    title="Across the energy value chain"
+    lead="From supplying products and moving crews to treating waste, cleaning up spills and building the facilities around them."
+    image={heroImg}
+    imageAlt="Process columns at an oil facility under a blue sky"
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  <section class="py-20 lg:py-24">
+    <div class="container-x space-y-6">
+      {
+        services.map((s) => (
+          <a href={`/services/${s.slug}/`} class="card group reveal grid gap-6 p-7 transition-transform hover:-translate-y-0.5 sm:p-9 md:grid-cols-12 md:items-center">
+            <div class="flex items-center gap-5 md:col-span-5">
+              <Image src={s.image} alt="" widths={[240, 400]} sizes="120px" class="hidden h-20 w-28 shrink-0 rounded-lg object-cover sm:block" />
+              <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-charcoal text-ember transition-colors group-hover:bg-ember group-hover:text-white">
+                <Icon d={s.icon} class="h-7 w-7" />
+              </span>
+              <h2 class="text-xl font-bold sm:text-2xl">{s.title}</h2>
+            </div>
+            <p class="text-muted md:col-span-5">{s.short}</p>
+            <span class="text-sm font-semibold text-ember md:col-span-2 md:text-right">
+              Details <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

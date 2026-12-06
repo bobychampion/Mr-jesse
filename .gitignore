@@ -1,0 +1,35 @@
+# Root ignore rules for the whole Mr Jesse monorepo.
+# Each site folder also keeps its own .gitignore.
+
+# Dependencies and build output (any site)
+node_modules/
+dist/
+.astro/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Environment files and secrets (keep the .example files)
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local app data (Group Hub's local database, mail test files, uploads)
+grouphub/.data/
+
+# Packaged website zips (rebuild with `npm run package`)
+*.zip
+
+# Business documents and large client source files: kept on disk, not in Git
+xanthosfarms/invoice/
+xanthosfarms/proposal/
+xanthosfarms/materials/
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vercel
+npm-debug.log*

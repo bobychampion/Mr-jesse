@@ -1,0 +1,52 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "xanthos-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "xanthosenergy-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../xanthosenergy",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4322",
+        "--root",
+        "../xanthosenergy"
+      ],
+      "port": 4322
+    },
+    {
+      "name": "grouphub-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../grouphub",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "mailtest",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../grouphub",
+        "run",
+        "mail:test-server"
+      ],
+      "port": 1080
+    }
+  ]
+}
