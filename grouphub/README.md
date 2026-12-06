@@ -140,11 +140,11 @@ A person can have different roles in different companies. With "All companies" i
 
 ## Hosting (Netlify + Neon)
 
-1. **Neon** (free plan): create a project in the EU region and copy the **pooled** connection string (host contains `-pooler`). That is `DATABASE_URL`.
+1. **Neon** (free plan): create a project in **AWS US East 2 (Ohio)**, next to where Netlify's free plan runs functions (every page makes several database calls, so distance matters more than distance to Lagos). Copy the **pooled** connection string (host contains `-pooler`). That is `DATABASE_URL`.
 2. **Netlify**: new site from this repository, base directory `grouphub`. `netlify.toml` sets the build (`npm run build:netlify`, which applies migrations, then builds), Node 22, security headers and a build skip when nothing in `grouphub/` changed.
 3. Environment variables on the Netlify site: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the public address, e.g. `https://hub.xanthosfarms.com`), `MAIL_ENCRYPTION_KEY` (back it up), `MAIL_DEFAULT_HOST`, `SYSTEM_SMTP_URL`, `SYSTEM_MAIL_FROM`, `CRON_SECRET`, and for the website manager `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`. See `.env.example`.
 4. Add the domain `hub.xanthosfarms.com` in Netlify and point a CNAME at the site.
-5. First sign-in: run `npm run db:seed` once against the Neon database from a PC (with `DATABASE_URL` set) to create the companies and the owner account, then change the password.
+5. First sign-in: from a PC, set `DATABASE_URL`, `SEED_OWNER_EMAIL` and `SEED_OWNER_PASSWORD` in the shell and run `npm run db:seed -- --owner-only` once. It creates the three companies and the owner account only (no test staff). Then sign in and change the password.
 
 **Limits to know:** each request must finish in about 10 seconds and carry under 6 MB, so mail attachments are capped at 4.5 MB in total, and website checks run one site per call. Neon's free compute sleeps when idle; the first page after a quiet spell takes a second or two longer.
 

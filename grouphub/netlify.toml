@@ -13,6 +13,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Netlify's Next.js runtime turns the build into serverless functions. It is
+# named here because Netlify only adds it by itself when it detects Next.js as
+# the project is created, which a monorepo base directory can miss.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # The daily job (website checks and the digest email) is the scheduled
 # function in netlify/functions/daily.mts; Netlify finds it by itself.
 

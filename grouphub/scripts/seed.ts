@@ -2,6 +2,10 @@
  * Development seed: the three companies, an owner account and one Energy staff
  * account for testing permissions. Credentials come from .env.local.
  * Safe to run more than once.
+ *
+ * Live database: `npm run db:seed -- --owner-only` adds only the companies and
+ * the owner account (no test staff), using DATABASE_URL, SEED_OWNER_EMAIL and
+ * SEED_OWNER_PASSWORD from the shell.
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -68,6 +72,12 @@ async function main() {
       .insert(membership)
       .values({ userId: ownerId, companyId: c.id, role: "owner", jobTitle: ownerTitle[c.slug] })
       .onConflictDoUpdate({ target: [membership.userId, membership.companyId], set: { jobTitle: ownerTitle[c.slug] } });
+  }
+
+  if (process.argv.includes("--owner-only")) {
+    console.log(`Seeded ${all.length} companies and the owner account.`);
+    await closeDb();
+    return;
   }
 
   const staffId = await ensureUser("Test Staff (Energy)", process.env.SEED_STAFF_EMAIL, process.env.SEED_STAFF_PASSWORD);
