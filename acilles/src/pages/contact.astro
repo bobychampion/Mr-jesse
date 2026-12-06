@@ -101,7 +101,7 @@ const directory = contacts.filter((c, i) => contacts.findIndex((o) => o.email ==
           </ul>
         </div>
 
-        <div class="overflow-hidden rounded-xl">
+        <div id="map" class="overflow-hidden rounded-xl">
           <iframe
             title="Map showing Lake View Road, Mabinton Estate, Ekeki, Yenagoa"
             src={`https://www.google.com/maps?q=${encodeURIComponent(company.mapQuery)}&output=embed`}

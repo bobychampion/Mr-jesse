@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { company } from '../data/site';
+import introLogo from '../assets/brand/acilles-logo-compact-reverse.svg';
 
 interface Props {
   title?: string;
@@ -49,7 +50,7 @@ const schema = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#1B3A6B" />
+    <meta name="theme-color" content="#0B0B0B" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -65,10 +66,27 @@ const schema = {
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline>
+      // Show the intro curtain once per visit only.
+      try {
+        if (sessionStorage.getItem('acilles-intro')) document.documentElement.classList.add('no-intro');
+        else sessionStorage.setItem('acilles-intro', '1');
+      } catch (e) {
+        document.documentElement.classList.add('no-intro');
+      }
+    </script>
   </head>
   <body class="flex min-h-screen flex-col">
+    <div class="intro fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 bg-night" aria-hidden="true">
+      <img src={introLogo.src} alt="" width="240" height="74" class="h-14 w-auto sm:h-16" />
+      <span class="block h-px w-40 overflow-hidden bg-white/15"><span class="intro-bar block h-full w-full bg-copper-light"></span></span>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"><span>Drag</span></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div id="scroll-progress" class="pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5 origin-left bg-copper-light" style="transform: scaleX(0)" aria-hidden="true"></div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
     <Header />
     <main id="main" class="flex-1">
@@ -78,22 +96,154 @@ const schema = {
     <WhatsAppButton />
 
     <script>
-      const els = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const e of entries) {
-              if (e.isIntersecting) {
-                e.target.classList.add('is-visible');
-                io.unobserve(e.target);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const introShown = !document.documentElement.classList.contains('no-intro') && !reduce;
+
+      // Wrap each word of [data-split] headings so they can rise out of a mask.
+      document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
+        // Screen readers get the sentence once, not word by word.
+        el.setAttribute('aria-label', (el.textContent ?? '').replace(/\s+/g, ' ').trim());
+        let i = 0;
+        const walk = (node: Node) => {
+          for (const child of Array.from(node.childNodes)) {
+            if (child.nodeType === Node.TEXT_NODE) {
+              const parts = (child.textContent ?? '').split(/(\s+)/);
+              const frag = document.createDocumentFragment();
+              for (const part of parts) {
+                if (!part) continue;
+                if (/^\s+$/.test(part)) {
+                  frag.append(' ');
+                  continue;
+                }
+                const w = document.createElement('span');
+                w.className = 'w';
+                w.setAttribute('aria-hidden', 'true');
+                const wi = document.createElement('span');
+                wi.className = 'wi';
+                wi.style.setProperty('--i', String(i++));
+                wi.textContent = part;
+                w.append(wi);
+                frag.append(w);
               }
+              child.replaceWith(frag);
+            } else if (child.nodeType === Node.ELEMENT_NODE && !(child as Element).matches('br')) {
+              walk(child);
             }
-          },
-          { rootMargin: '0px 0px -8% 0px' },
-        );
-        els.forEach((el) => io.observe(el));
-      } else {
-        els.forEach((el) => el.classList.add('is-visible'));
+          }
+        };
+        walk(el);
+        el.classList.add('split');
+      });
+
+      // Reveal on scroll.
+      const targets = document.querySelectorAll('.reveal, .reveal-clip, .reveal-stagger, .split, .line-grow, .draw, [data-count]');
+      const show = (el: Element) => {
+        el.classList.add('is-visible');
+        if (el instanceof HTMLElement && el.dataset.count) countUp(el);
+      };
+      const countUp = (el: HTMLElement) => {
+        const end = Number(el.dataset.count);
+        const suffix = el.dataset.suffix ?? '';
+        if (reduce || !end) {
+          el.textContent = end + suffix;
+          return;
+        }
+        const t0 = performance.now();
+        const dur = 1800;
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - t0) / dur);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+      // Measure SVG paths so they can draw themselves in.
+      document.querySelectorAll<SVGPathElement>('.draw path').forEach((p, i) => {
+        try {
+          p.style.setProperty('--len', String(Math.ceil(p.getTotalLength())));
+          p.style.setProperty('--i', String(i % 12));
+        } catch {}
+      });
+
+      const startReveals = () => {
+        if ('IntersectionObserver' in window && !reduce) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const e of entries) {
+                if (e.isIntersecting) {
+                  show(e.target);
+                  io.unobserve(e.target);
+                }
+              }
+            },
+            { rootMargin: '0px 0px -8% 0px' },
+          );
+          targets.forEach((el) => io.observe(el));
+        } else {
+          targets.forEach(show);
+        }
+        document.documentElement.classList.add('is-ready');
+      };
+      // Let the intro curtain lift before the first animations play.
+      if (introShown) setTimeout(startReveals, 1250);
+      else startReveals();
+
+      // Scroll progress bar + gentle parallax on [data-parallax] images.
+      const bar = document.getElementById('scroll-progress');
+      const parallax = reduce ? [] : Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
+      const drift = reduce ? [] : Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-x]'));
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const max = document.documentElement.scrollHeight - innerHeight;
+          if (bar) bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+          for (const el of parallax) {
+            const r = el.parentElement!.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > innerHeight) continue;
+            const speed = Number(el.dataset.parallax) || 0.15;
+            const offset = (r.top + r.height / 2 - innerHeight / 2) * -speed;
+            el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.15)`;
+          }
+          // Giant words slide sideways as the page scrolls.
+          for (const el of drift) {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > innerHeight) continue;
+            const speed = Number(el.dataset.scrollX) || 0.3;
+            el.style.transform = `translate3d(${((r.top - innerHeight) * speed).toFixed(1)}px, 0, 0)`;
+          }
+          ticking = false;
+        });
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      onScroll();
+
+      // Custom cursor on mouse/trackpad devices.
+      if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const root = document.documentElement;
+        const dot = document.querySelector<HTMLElement>('.cursor-dot')!;
+        const ring = document.querySelector<HTMLElement>('.cursor-ring')!;
+        let mx = -100, my = -100, rx = -100, ry = -100;
+        addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          mx = e.clientX;
+          my = e.clientY;
+          root.classList.add('has-cursor');
+          dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+          const t = e.target as Element;
+          root.classList.toggle('cursor-drag', !!t.closest?.('[data-cursor="drag"]'));
+          root.classList.toggle('cursor-hover', !!t.closest?.('a, button, [role="button"], input, select, textarea, label'));
+        });
+        document.addEventListener('pointerleave', () => root.classList.remove('has-cursor'));
+        const follow = () => {
+          rx += (mx - rx) * 0.18;
+          ry += (my - ry) * 0.18;
+          ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+          requestAnimationFrame(follow);
+        };
+        follow();
       }
     </script>
   </body>

@@ -1,49 +1,28 @@
 ---
-import logo from '../assets/brand/acilles-logo-compact.svg';
-import { nav, company } from '../data/site';
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/acilles-logo-compact-reverse.svg';
+import menuImg from '../assets/images/projects/classroom-block-completed.jpg';
+import { nav, company, services } from '../data/site';
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
-const mobile = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: '/contact/' }];
+const menu = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: '/contact/' }];
 ---
 
-<header class="sticky top-0 z-50 border-b border-navy/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-  <div class="hidden bg-navy text-xs text-white/75 md:block">
-    <div class="container-x flex h-9 items-center justify-between">
-      <p class="flex items-center gap-2">
-        <span class="h-1.5 w-1.5 rotate-45 bg-copper"></span>
-        {company.addressShort}, Bayelsa State
-      </p>
-      <div class="flex items-center gap-5">
-        <a href={company.phones[0].href} class="hover:text-copper-light">{company.phones[0].label}</a>
-        <a href={`mailto:${company.email}`} class="hover:text-copper-light">{company.email}</a>
-        {
-          company.webmail && (
-            <a href={company.webmail} target="_blank" rel="noopener noreferrer" class="rounded border border-white/25 px-3 py-0.5 hover:border-copper-light hover:text-copper-light">
-              Staff Webmail
-            </a>
-          )
-        }
-      </div>
-    </div>
-  </div>
-
-  <div class="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
-    <a href="/" class="shrink-0" aria-label={`${company.name} home`}>
-      <img src={logo.src} alt={company.name} width="220" height="52" class="h-10 w-auto lg:h-12" />
+<header id="site-header" class="site-header fixed inset-x-0 top-0 z-50 text-white">
+  <div class="container-x flex h-20 items-center justify-between gap-4 lg:h-24">
+    <a href="/" class="relative z-10 shrink-0" aria-label={`${company.name} home`}>
+      <img src={logo.src} alt={company.name} width="220" height="68" class="h-10 w-auto lg:h-12" />
     </a>
 
     <nav aria-label="Main" class="hidden lg:block">
-      <ul class="flex items-center gap-1">
+      <ul class="flex items-center gap-8">
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
-                class:list={[
-                  'relative px-4 py-2 text-sm font-semibold transition-colors',
-                  isActive(item.href) ? 'text-copper' : 'text-ink/80 hover:text-copper',
-                ]}
+                class:list={['link-line pb-1 text-[0.72rem] font-semibold tracking-[0.22em] uppercase transition-colors', isActive(item.href) ? 'text-copper-light' : 'text-white/85 hover:text-white']}
                 aria-current={isActive(item.href) ? 'page' : undefined}
               >
                 {item.label}
@@ -54,54 +33,114 @@ const mobile = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: 
       </ul>
     </nav>
 
-    <div class="flex items-center gap-2">
-      <a href="/contact/" class="btn-primary hidden sm:inline-flex">Request a Quote</a>
+    <div class="relative z-10 flex items-center gap-3 sm:gap-5">
+      <a href="/contact/?enquiry=quote" class="btn-glass hidden !px-6 !py-3 sm:inline-flex">Request a Quote</a>
       <button
         id="menu-toggle"
         type="button"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-navy hover:bg-mist lg:hidden"
-        aria-controls="mobile-menu"
+        class="burger group flex h-11 items-center gap-3 text-[0.68rem] font-semibold tracking-[0.25em] uppercase"
+        aria-controls="site-menu"
         aria-expanded="false"
-        aria-label="Open menu"
       >
-        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path class="menu-open" d="M4 7h16M4 12h16M4 17h16"></path>
-          <path class="menu-close hidden" d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
+        <span class="sr-only">Open menu</span>
+        <span class="hidden lg:inline" aria-hidden="true" data-menu-label>Menu</span>
+        <span class="relative flex h-3.5 w-7 flex-col justify-between" aria-hidden="true">
+          <span class="block h-px w-full bg-current"></span>
+          <span class="block h-px w-full bg-current"></span>
+          <span class="ml-auto block h-px w-4 bg-current group-hover:w-full"></span>
+        </span>
       </button>
     </div>
   </div>
-
-  <nav id="mobile-menu" aria-label="Mobile" class="hidden border-t border-navy/10 bg-white lg:hidden">
-    <ul class="container-x flex flex-col py-3">
-      {
-        mobile.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class:list={[
-                'block rounded-md px-3 py-3 text-base font-semibold',
-                (item.href === '/' ? path === '/' : isActive(item.href)) ? 'bg-sand text-copper' : 'text-ink hover:bg-mist',
-              ]}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
 </header>
 
+<div id="site-menu" class="menu-overlay fixed inset-0 z-40 overflow-y-auto bg-night text-white" aria-label="Site menu" role="dialog" aria-modal="true">
+  <div class="grid min-h-full lg:grid-cols-12">
+    <div class="grid-bg relative flex flex-col justify-between px-6 pt-28 pb-10 sm:px-10 lg:col-span-7 lg:px-16 lg:pt-36">
+      <nav aria-label="Menu">
+        <ol class="space-y-1 sm:space-y-2">
+          {
+            menu.map((item, i) => (
+              <li class="menu-item" style={`--i:${i}`}>
+                <a
+                  href={item.href}
+                  class:list={[
+                    'group flex items-baseline gap-5 py-1 font-display text-4xl font-semibold tracking-[0.02em] uppercase transition-colors sm:text-5xl lg:text-6xl',
+                    (item.href === '/' ? path === '/' : isActive(item.href)) ? 'text-copper-light' : 'text-white/90 hover:text-copper-light',
+                  ]}
+                >
+                  <span class="w-8 shrink-0 font-sans text-xs font-semibold tracking-widest text-white/40">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="transition-transform duration-500 group-hover:translate-x-3">{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <div class="menu-item mt-14 grid gap-8 text-sm text-white/60 sm:grid-cols-2" style={`--i:${menu.length}`}>
+        <div>
+          <p class="text-[0.68rem] font-semibold tracking-[0.25em] text-copper-light uppercase">Services</p>
+          <ul class="mt-4 space-y-2">
+            {services.map((s) => <li><a href={`/services/${s.slug}/`} class="link-line hover:text-white">{s.title}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="text-[0.68rem] font-semibold tracking-[0.25em] text-copper-light uppercase">Get in touch</p>
+          <address class="mt-4 space-y-2 not-italic">
+            <p>{company.addressShort}, Bayelsa State</p>
+            <p><a href={company.phones[0].href} class="link-line hover:text-white">{company.phones[0].label}</a></p>
+            <p><a href={`mailto:${company.email}`} class="link-line hover:text-white">{company.email}</a></p>
+            {company.webmail && <p><a href={company.webmail} target="_blank" rel="noopener noreferrer" class="link-line hover:text-white">Staff Webmail</a></p>}
+          </address>
+        </div>
+      </div>
+    </div>
+    <div class="relative hidden overflow-hidden lg:col-span-5 lg:block">
+      <Image src={menuImg} alt="" widths={[800, 1200]} sizes="42vw" quality={65} class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      <div class="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-night/10"></div>
+      <div class="absolute inset-x-12 bottom-12">
+        <p class="display text-3xl text-white">{company.promise.join(' · ')}</p>
+        <a href="/contact/?enquiry=quote" class="btn-glass mt-8">Request a Quote</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-  const btn = document.getElementById('menu-toggle');
-  const menu = document.getElementById('mobile-menu');
-  btn?.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!open));
-    btn.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
-    menu?.classList.toggle('hidden', open);
-    btn.querySelector('.menu-open')?.classList.toggle('hidden', !open);
-    btn.querySelector('.menu-close')?.classList.toggle('hidden', open);
+  const header = document.getElementById('site-header')!;
+  const btn = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('site-menu')!;
+  const label = btn.querySelector<HTMLElement>('[data-menu-label]');
+  const sr = btn.querySelector<HTMLElement>('.sr-only');
+
+  const setOpen = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+    header.classList.remove('is-hidden');
+    header.classList.toggle('is-scrolled', open ? false : scrollY > 40);
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+    if (sr) sr.textContent = open ? 'Close menu' : 'Open menu';
+    if (open) setTimeout(() => menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true }), 400);
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+      setOpen(false);
+      btn.focus();
+    }
   });
+
+  // Transparent over the hero, frosted once scrolled; hides on the way down, returns on the way up.
+  let last = scrollY;
+  const onScroll = () => {
+    const y = scrollY;
+    if (menu.classList.contains('is-open')) return;
+    header.classList.toggle('is-scrolled', y > 40);
+    if (y > 400 && y > last + 4) header.classList.add('is-hidden');
+    else if (y < last - 4 || y <= 400) header.classList.remove('is-hidden');
+    last = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 </script>
