@@ -1,0 +1,2 @@
+ALTER TABLE "user" ADD COLUMN "superadmin" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "user_one_superadmin" ON "user" USING btree ("superadmin") WHERE "user"."superadmin";

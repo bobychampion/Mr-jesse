@@ -25,7 +25,7 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
     pendingForApproval(viewer),
   ]);
   const badges: Record<string, number> = { "/enquiries": newEnquiries, "/tasks": myTasks, "/leave": leaveToDecide.length };
-  const groups = navGroupsFor(viewer.role).map((g) => ({
+  const groups = navGroupsFor(viewer.role, viewer.isSuperadmin).map((g) => ({
     room: g.room,
     items: g.items.map(({ href, label, icon, comingWeek }) => ({ href, label, icon, comingWeek, badge: badges[href] })),
   }));
@@ -70,7 +70,7 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
           <MobileNavOpen />
           <CompanySwitcher options={options} value={viewer.current?.id ?? "all"} />
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-muted sm:block">{viewer.isOwner ? "Owner" : viewer.role[0].toUpperCase() + viewer.role.slice(1)}</span>
+            <span className="hidden text-sm text-muted sm:block">{viewer.isSuperadmin ? "Superadmin" : viewer.isOwner ? "Owner" : viewer.role[0].toUpperCase() + viewer.role.slice(1)}</span>
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white" title={viewer.user.name}>
               {initials}
             </span>

@@ -127,11 +127,19 @@ npm run dev                     # http://localhost:3000
 - **Checks** read public information: does `https://<domain>` answer, the padlock (certificate end date), DNS (IP, MX, SPF, DKIM, DMARC) and the domain's expiry over RDAP. They run every morning, one site per call; **Check now** checks them at once. `SITE_DNS_SERVERS` sets DNS servers outright.
 - Renewals (domain and hosting at 60, 30 and 7 days and on the day; the padlock within 7 days) go in the daily digest. Sites on the same hosting plan get one hosting line. The hosting renewal date is typed in from the Namecheap dashboard.
 
+### Users and the superadmin
+
+- There is exactly one **superadmin** (`user.superadmin`, enforced by a partial unique index). It is made by `npm run create-superadmin`, never in the app.
+- **Users** (`src/app/(hub)/users`, superadmin only): create an account with a role per company (no access, staff, accountant, company admin or owner) and a temporary password shown once; change someone's name, email and roles; reset a password; turn off two-step sign-in. Setting every company to "No access" locks the person out and signs them out. All of it goes in the activity log.
+- The superadmin's own password and two-step sign-in are managed in Settings like anyone else's. Nobody, including owners and admins, can change the superadmin's account from Staff or Users.
+- Owners and admins can still give Hub access from a staff record, as before.
+
 ### Roles
 
 | Role | Sees |
 |---|---|
-| Owner | Every section in every company, plus the "All companies" view |
+| Superadmin | One account only. Owner of every company without being a member (so it never shows in staff lists or "give to" menus), plus the **Users** page |
+| Owner | Every section in the companies they own, plus the "All companies" view |
 | Admin | Every section, for the companies they are admin of |
 | Accountant | Today, Tasks, Calendar, Mail, Enquiries handed to them, Company files, Certificates, Leave, Tax & compliance, Settings |
 | Staff | Today, Tasks, Calendar, Mail, Enquiries handed to them, Company files, Certificates (shared ones), Leave, Settings |
@@ -144,7 +152,11 @@ A person can have different roles in different companies. With "All companies" i
 2. **Netlify**: new site from this repository, base directory `grouphub`. `netlify.toml` sets the build (`npm run build:netlify`, which applies migrations, then builds), Node 22, security headers and a build skip when nothing in `grouphub/` changed.
 3. Environment variables on the Netlify site: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the public address, e.g. `https://hub.xanthosfarms.com`), `MAIL_ENCRYPTION_KEY` (back it up), `MAIL_DEFAULT_HOST`, `SYSTEM_SMTP_URL`, `SYSTEM_MAIL_FROM`, `CRON_SECRET`, and for the website manager `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`. See `.env.example`.
 4. Add the domain `hub.xanthosfarms.com` in Netlify and point a CNAME at the site.
-5. First sign-in: from a PC, set `DATABASE_URL`, `SEED_OWNER_EMAIL` and `SEED_OWNER_PASSWORD` in the shell and run `npm run db:seed -- --owner-only` once. It creates the three companies and the owner account only (no test staff). Then sign in and change the password.
+5. First sign-in: from a PC, in the `grouphub` folder, create the superadmin once:
+   ```powershell
+   $env:DATABASE_URL="<Neon string>"; $env:SUPERADMIN_EMAIL="you@example.com"; $env:SUPERADMIN_NAME="Your Name"; npm run create-superadmin
+   ```
+   It applies any pending migrations, adds the three companies if missing, and prints a temporary password once. Sign in, change it in Settings, turn on two-step sign-in, then create everyone else (Mr Jesse as owner first) on the **Users** page.
 
 **Limits to know:** each request must finish in about 10 seconds and carry under 6 MB, so mail attachments are capped at 4.5 MB in total, and website checks run one site per call. Neon's free compute sleeps when idle; the first page after a quiet spell takes a second or two longer.
 

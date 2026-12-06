@@ -3,9 +3,8 @@
  * account for testing permissions. Credentials come from .env.local.
  * Safe to run more than once.
  *
- * Live database: `npm run db:seed -- --owner-only` adds only the companies and
- * the owner account (no test staff), using DATABASE_URL, SEED_OWNER_EMAIL and
- * SEED_OWNER_PASSWORD from the shell.
+ * Not for the live database: use `npm run create-superadmin` there, then add
+ * people on the Users page.
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -16,39 +15,7 @@ async function main() {
   const { makeAuth } = await import("../src/lib/auth");
   const { eq } = await import("drizzle-orm");
 
-  const companies = [
-    {
-      slug: "farms",
-      name: "Xanthos Farms Limited",
-      shortName: "Xanthos Farms",
-      rc: "1997515",
-      address: "Plot 527 Imiringi Industrial Layout, Yenagoa, Bayelsa State",
-      websiteUrl: "https://www.xanthosfarms.com",
-      colour: "#143F2A",
-      logo: "/brand/farms-mark.svg",
-    },
-    {
-      slug: "energy",
-      name: "Xanthos Energy Limited",
-      shortName: "Xanthos Energy",
-      rc: "1513580",
-      address: "No. 27 Ididie Hotel Road, Ekeki, Yenagoa, Bayelsa State",
-      websiteUrl: "https://www.xanthosenergy.org",
-      colour: "#F47216",
-      logo: "/brand/energy-mark.svg",
-    },
-    {
-      slug: "acilles",
-      name: "Acilles International Limited",
-      shortName: "Acilles International",
-      rc: null, // RC numbers in the profile are inconsistent; confirm with CAC before filling in.
-      address: "Yenagoa, Bayelsa State",
-      websiteUrl: null, // Domain is acilles.org; set https://www.acilles.org once the site is live.
-      colour: "#1D4E89",
-      logo: null,
-    },
-  ];
-
+  const { companies } = await import("./companies");
   for (const c of companies) {
     await db.insert(company).values(c).onConflictDoUpdate({ target: company.slug, set: c });
   }
@@ -74,11 +41,6 @@ async function main() {
       .onConflictDoUpdate({ target: [membership.userId, membership.companyId], set: { jobTitle: ownerTitle[c.slug] } });
   }
 
-  if (process.argv.includes("--owner-only")) {
-    console.log(`Seeded ${all.length} companies and the owner account.`);
-    await closeDb();
-    return;
-  }
 
   const staffId = await ensureUser("Test Staff (Energy)", process.env.SEED_STAFF_EMAIL, process.env.SEED_STAFF_PASSWORD);
   await db

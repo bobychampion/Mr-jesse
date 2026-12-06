@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { auth } from "./auth";
 import { db } from "@/db/client";
-import { company, membership, type Company, type Role } from "@/db/schema";
+import { company, membership, user, type Company, type Role } from "@/db/schema";
 
 export const COMPANY_COOKIE = "hub_company";
 
@@ -16,6 +16,8 @@ export type Viewer = {
   memberships: Membership[];
   /** Owner of the group: sees every company and the "All companies" view. */
   isOwner: boolean;
+  /** The one superadmin: owner of every company without membership, plus the Users page. */
+  isSuperadmin: boolean;
   /** The company being viewed, or null for "All companies". */
   current: Company | null;
   /** Companies in view right now (one, or all the viewer belongs to). */
@@ -35,12 +37,18 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
 
-  const rows = await db
-    .select({ role: membership.role, jobTitle: membership.jobTitle, company })
-    .from(membership)
-    .innerJoin(company, eq(membership.companyId, company.id))
-    .where(eq(membership.userId, session.user.id))
-    .orderBy(asc(company.name));
+  const [me] = await db.select({ superadmin: user.superadmin }).from(user).where(eq(user.id, session.user.id));
+  const isSuperadmin = Boolean(me?.superadmin);
+  // The superadmin acts as owner of every company. It holds no membership rows,
+  // so it never shows up in staff lists or "give this to" menus.
+  const rows: Membership[] = isSuperadmin
+    ? (await db.select().from(company).orderBy(asc(company.name))).map((c) => ({ role: "owner" as const, jobTitle: null, company: c }))
+    : await db
+        .select({ role: membership.role, jobTitle: membership.jobTitle, company })
+        .from(membership)
+        .innerJoin(company, eq(membership.companyId, company.id))
+        .where(eq(membership.userId, session.user.id))
+        .orderBy(asc(company.name));
   if (rows.length === 0) redirect("/login?error=no-access");
 
   const isOwner = rows.some((r) => r.role === "owner");
@@ -61,6 +69,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
     },
     memberships: rows,
     isOwner,
+    isSuperadmin,
     current,
     scope: inView.map((r) => r.company),
     role,
@@ -71,6 +80,13 @@ export const getViewer = cache(async (): Promise<Viewer> => {
 export async function requireRole(...roles: Role[]) {
   const viewer = await getViewer();
   if (!roles.includes(viewer.role)) redirect("/?error=forbidden");
+  return viewer;
+}
+
+/** Only the superadmin gets past this (the Users page). */
+export async function requireSuperadmin() {
+  const viewer = await getViewer();
+  if (!viewer.isSuperadmin) redirect("/?error=forbidden");
   return viewer;
 }
 

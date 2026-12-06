@@ -1,4 +1,5 @@
 import { pgTable, pgEnum, text, timestamp, boolean, integer, bigint, index, uniqueIndex, jsonb, date, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const id = () =>
   text("id")
@@ -22,9 +23,14 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  /**
+   * The one superadmin: owner-level access to every company without being a
+   * member, plus the Users page. The partial unique index allows only one.
+   */
+  superadmin: boolean("superadmin").notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, (t) => [uniqueIndex("user_one_superadmin").on(t.superadmin).where(sql`${t.superadmin}`)]);
 
 export const session = pgTable(
   "session",

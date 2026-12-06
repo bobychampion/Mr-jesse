@@ -84,6 +84,8 @@ export async function setPassword(userId: string, password: string) {
  */
 export async function canControlAccount(viewer: Viewer, userId: string) {
   if (userId === viewer.user.id) return false;
+  const [target] = await db.select({ superadmin: user.superadmin }).from(user).where(eq(user.id, userId));
+  if (target?.superadmin) return false;
   const theirs = await db.select({ companyId: membership.companyId, role: membership.role }).from(membership).where(eq(membership.userId, userId));
   if (theirs.some((m) => m.role === "owner")) return false;
   return theirs.every((m) => canManageStaff(roleIn(viewer, m.companyId)));

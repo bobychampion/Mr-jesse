@@ -99,6 +99,10 @@ const actionLabel: Record<string, string> = {
   "contract.add": "added the contract",
   "contract.update": "updated the contract",
   "company.drive_folder": "changed the Drive folder:",
+  "user.create": "created a Hub account for",
+  "user.update": "changed the access of",
+  "user.password_reset": "reset the password of",
+  "user.two_factor_reset": "turned off two-step sign-in for",
 };
 
 const attention = [
@@ -564,7 +568,7 @@ export default async function TodayPage() {
                       {actionLabel[r.action] ?? r.action}
                       {r.target && (r.action.startsWith("document.") || r.action.startsWith("enquiry.") || r.action.startsWith("compliance.")) && <> “{r.target}”</>}
                       {r.target && (r.action.startsWith("task.") || r.action.startsWith("client.") || r.action.startsWith("contract.") || r.action.startsWith("event.")) && <> “{r.target}”</>}
-                      {r.target && (r.action.startsWith("mail.") || r.action.startsWith("staff.") || r.action.startsWith("site.") || r.action.startsWith("leave.") || r.action.startsWith("company.")) && <> {r.target}</>}
+                      {r.target && (r.action.startsWith("mail.") || r.action.startsWith("staff.") || r.action.startsWith("site.") || r.action.startsWith("leave.") || r.action.startsWith("company.") || r.action.startsWith("user.")) && <> {r.target}</>}
                     </span>
                     <time className="shrink-0 text-xs text-muted" dateTime={r.at.toISOString()}>
                       {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: lagos }).format(r.at)}

@@ -1,7 +1,7 @@
 import type { Role } from "@/db/schema";
 
 export type NavIconName =
-  | "today" | "tasks" | "calendar" | "mail" | "enquiries" | "files" | "documents" | "clients" | "staff" | "leave" | "compliance" | "websites" | "settings";
+  | "today" | "tasks" | "calendar" | "mail" | "enquiries" | "files" | "documents" | "clients" | "staff" | "leave" | "compliance" | "websites" | "users" | "settings";
 
 export type NavItem = {
   href: string;
@@ -11,6 +11,8 @@ export type NavItem = {
   blurb: string;
   /** Not built yet: shows "Soon" (kept for future sections). */
   comingWeek?: number;
+  /** Only the superadmin sees it, whatever their role. */
+  superadminOnly?: boolean;
 };
 
 /** The Hub as an office: each group is a "room" in the menu. */
@@ -55,6 +57,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/compliance", label: "Tax & compliance", icon: "compliance", roles: ["owner", "admin", "accountant"], blurb: "VAT, PAYE, pension, CAC returns and other due dates." },
       { href: "/websites", label: "Websites", icon: "websites", roles: managers, blurb: "Edit the company websites and check they are up and paid for." },
+      { href: "/users", label: "Users", icon: "users", roles: everyone, superadminOnly: true, blurb: "Create Hub accounts and set what each person can open." },
       { href: "/settings", label: "Settings", icon: "settings", roles: everyone, blurb: "Your account and security." },
     ],
   },
@@ -62,4 +65,7 @@ export const navGroups: NavGroup[] = [
 
 export const nav: NavItem[] = navGroups.flatMap((g) => g.items);
 
-export const navGroupsFor = (role: Role) => navGroups.map((g) => ({ room: g.room, items: g.items.filter((n) => n.roles.includes(role)) })).filter((g) => g.items.length);
+export const navGroupsFor = (role: Role, superadmin = false) =>
+  navGroups
+    .map((g) => ({ room: g.room, items: g.items.filter((n) => n.roles.includes(role) && (!n.superadminOnly || superadmin)) }))
+    .filter((g) => g.items.length);
